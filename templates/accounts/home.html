@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Home – Hiring Copilot</title>
+</head>
+<body>
+    <h1>Welcome, {{ user.username }}</h1>
+    <p>You are logged in as: <strong>{{ user.get_role_display }}</strong></p>
+
+    {% if user.role == "HR" %}
+        <h2>HR dashboard</h2>
+        <ul>
+            <li>Review hiring requests</li>
+            <li>Manage vacancies</li>
+            <li>Review AI matches and shortlist</li>
+        </ul>
+    {% elif user.role == "CANDIDATE" %}
+        <h2>Candidate portal</h2>
+        <ul>
+            <li>View open vacancies</li>
+            <li>Track my applications</li>
+            <li>Delete my account</li>
+        </ul>
+    {% elif user.role == "INTERVIEWER" %}
+        <h2>Interviewer dashboard</h2>
+        <ul>
+            <li>My interview requests</li>
+            <li>Score interviews</li>
+        </ul>
+    {% elif user.role == "DEPT_MANAGER" %}
+        <h2>Department manager dashboard</h2>
+        <ul>
+            <li>Submit a hiring request</li>
+            <li>Track my requests</li>
+        </ul>
+    {% elif user.role == "HIRING_MANAGER" %}
+        <h2>Hiring manager dashboard</h2>
+        <ul>
+            <li>Candidates waiting for a decision</li>
+        </ul>
+    {% elif user.role == "CLIENT" %}
+        <h2>Client review</h2>
+        <ul>
+            <li>Candidate summaries to review</li>
+        </ul>
+    {% elif user.role == "MANAGEMENT" %}
+        <h2>Management reports</h2>
+        <ul>
+            <li>Time-to-hire and pipeline reports</li>
+        </ul>
+    {% endif %}
+
+    <form method="post" action="{% url 'logout' %}">
+        {% csrf_token %}
+        <button type="submit">Log out</button>
+    </form>
+</body>
+</html>
+
