@@ -147,3 +147,9 @@ body {
     border: 1px solid var(--border);
     font-weight: 600;
 }
+
+a.btn {
+    display: block;
+    text-align: center;
+    text-decoration: none;
+}
