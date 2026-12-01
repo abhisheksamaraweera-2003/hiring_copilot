@@ -1,60 +1,31 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Home – Hiring Copilot</title>
-</head>
-<body>
-    <h1>Welcome, {{ user.username }}</h1>
-    <p>You are logged in as: <strong>{{ user.get_role_display }}</strong></p>
+{% extends "base.html" %}
 
+{% block title %}Home – Hiring Copilot{% endblock %}
+
+{% block content %}
+<h1>Welcome, {{ user.username }}</h1>
+<p class="subtitle">Here's what you can do as {{ user.get_role_display }}.</p>
+
+<div class="card-grid">
     {% if user.role == "HR" %}
-        <h2>HR dashboard</h2>
-        <ul>
-            <li>Review hiring requests</li>
-            <li>Manage vacancies</li>
-            <li>Review AI matches and shortlist</li>
-        </ul>
+        <div class="card">Review hiring requests</div>
+        <div class="card">Manage vacancies</div>
+        <div class="card">Review AI matches and shortlist</div>
     {% elif user.role == "CANDIDATE" %}
-        <h2>Candidate portal</h2>
-        <ul>
-            <li>View open vacancies</li>
-            <li>Track my applications</li>
-            <li>Delete my account</li>
-        </ul>
+        <div class="card">View open vacancies</div>
+        <div class="card">Track my applications</div>
     {% elif user.role == "INTERVIEWER" %}
-        <h2>Interviewer dashboard</h2>
-        <ul>
-            <li>My interview requests</li>
-            <li>Score interviews</li>
-        </ul>
+        <div class="card">My interview requests</div>
+        <div class="card">Score interviews</div>
     {% elif user.role == "DEPT_MANAGER" %}
-        <h2>Department manager dashboard</h2>
-        <ul>
-            <li>Submit a hiring request</li>
-            <li>Track my requests</li>
-        </ul>
+        <div class="card">Submit a hiring request</div>
+        <div class="card">Track my requests</div>
     {% elif user.role == "HIRING_MANAGER" %}
-        <h2>Hiring manager dashboard</h2>
-        <ul>
-            <li>Candidates waiting for a decision</li>
-        </ul>
+        <div class="card">Candidates waiting for a decision</div>
     {% elif user.role == "CLIENT" %}
-        <h2>Client review</h2>
-        <ul>
-            <li>Candidate summaries to review</li>
-        </ul>
+        <div class="card">Candidate summaries to review</div>
     {% elif user.role == "MANAGEMENT" %}
-        <h2>Management reports</h2>
-        <ul>
-            <li>Time-to-hire and pipeline reports</li>
-        </ul>
+        <div class="card">Time-to-hire and pipeline reports</div>
     {% endif %}
-
-    <form method="post" action="{% url 'logout' %}">
-        {% csrf_token %}
-        <button type="submit">Log out</button>
-    </form>
-</body>
-</html>
-
+</div>
+{% endblock %}

@@ -1,0 +1,149 @@
+/* ===== Colours used across the site ===== */
+:root {
+    --primary: #4f46e5;
+    --primary-dark: #3730a3;
+    --danger: #dc2626;
+    --text: #1f2937;
+    --muted: #6b7280;
+    --bg: #f3f4f6;
+    --card: #ffffff;
+    --border: #e5e7eb;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+}
+
+/* ===== Header bar (shown after login) ===== */
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 24px;
+    background: var(--primary);
+    color: white;
+}
+
+.brand {
+    font-size: 20px;
+    font-weight: bold;
+}
+
+.user-area {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.user-area form {
+    margin: 0;
+}
+
+.role-badge {
+    background: rgba(255, 255, 255, 0.2);
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 13px;
+}
+
+/* ===== Page container ===== */
+.container {
+    max-width: 1000px;
+    margin: 32px auto;
+    padding: 0 16px;
+}
+
+.subtitle {
+    color: var(--muted);
+    margin-top: -8px;
+}
+
+/* ===== Buttons ===== */
+.btn {
+    border: none;
+    border-radius: 6px;
+    padding: 10px 16px;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.btn-primary {
+    background: var(--primary);
+    color: white;
+    width: 100%;
+    margin-top: 16px;
+}
+
+.btn-primary:hover {
+    background: var(--primary-dark);
+}
+
+.btn-light {
+    background: white;
+    color: var(--primary);
+}
+
+/* ===== Login card ===== */
+.login-card {
+    max-width: 380px;
+    margin: 80px auto;
+    background: var(--card);
+    padding: 32px;
+    border-radius: 12px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+}
+
+.login-card h1 {
+    margin-top: 0;
+    color: var(--primary);
+}
+
+.login-card label {
+    display: block;
+    margin-top: 14px;
+    margin-bottom: 6px;
+    font-weight: 600;
+}
+
+.login-card input {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 14px;
+}
+
+.login-card input:focus {
+    outline: 2px solid var(--primary);
+    border-color: transparent;
+}
+
+.error {
+    background: #fee2e2;
+    color: var(--danger);
+    padding: 10px;
+    border-radius: 6px;
+}
+
+/* ===== Dashboard cards ===== */
+.card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 16px;
+    margin-top: 24px;
+}
+
+.card {
+    background: var(--card);
+    padding: 24px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    font-weight: 600;
+}
