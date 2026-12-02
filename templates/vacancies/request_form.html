@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }} – Hiring Copilot{% endblock %}
+
+{% block content %}
+<div class="form-card">
+    <h1>{{ title }}</h1>
+
+    {% if hiring_request.review_comment %}
+        <div class="message message-info">HR's comment: {{ hiring_request.review_comment }}</div>
+    {% endif %}
+
+    <form method="post">
+        {% csrf_token %}
+        {% for field in form %}
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.errors %}
+                <p class="field-error">{{ field.errors.0 }}</p>
+            {% endif %}
+        {% endfor %}
+
+        <button type="submit" class="btn btn-primary">Submit to HR</button>
+    </form>
+    <p><a href="{% url 'vacancies:my_requests' %}">Cancel</a></p>
+</div>
+{% endblock %}

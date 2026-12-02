@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block title %}Review request – Hiring Copilot{% endblock %}
+
+{% block content %}
+<div class="form-card">
+    <h1>{{ hiring_request.job_title }}</h1>
+    <p class="subtitle">
+        <span class="badge badge-{{ hiring_request.status|lower }}">{{ hiring_request.get_status_display }}</span>
+    </p>
+
+    <dl class="details">
+        <dt>Requested by</dt>
+        <dd>{{ hiring_request.requested_by.username }}</dd>
+
+        <dt>Department</dt>
+        <dd>{{ hiring_request.department }}</dd>
+
+        <dt>Level</dt>
+        <dd>{{ hiring_request.get_level_display }}</dd>
+
+        <dt>Headcount</dt>
+        <dd>{{ hiring_request.headcount }}</dd>
+
+        <dt>Justification</dt>
+        <dd>{{ hiring_request.reason|linebreaksbr }}</dd>
+
+        <dt>Submitted</dt>
+        <dd>{{ hiring_request.created_at|date:"d M Y, H:i" }}</dd>
+    </dl>
+
+    {% if hiring_request.status == "PENDING" %}
+        <form method="post">
+            {% csrf_token %}
+            <label for="comment">Comment (required to reject or request changes)</label>
+            <textarea id="comment" name="comment" rows="3"></textarea>
+
+            <div class="actions">
+                <button type="submit" name="decision" value="approve" class="btn btn-success">Approve</button>
+                <button type="submit" name="decision" value="changes" class="btn btn-warning">Request changes</button>
+                <button type="submit" name="decision" value="reject" class="btn btn-danger">Reject</button>
+            </div>
+        </form>
+    {% else %}
+        <div class="message message-info">
+            Reviewed by {{ hiring_request.reviewed_by.username }}.
+            {% if hiring_request.review_comment %}Comment: {{ hiring_request.review_comment }}{% endif %}
+        </div>
+    {% endif %}
+
+    <p><a href="{% url 'vacancies:review_list' %}">Back to all requests</a></p>
+</div>
+{% endblock %}
+

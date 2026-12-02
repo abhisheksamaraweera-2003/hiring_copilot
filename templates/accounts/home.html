@@ -7,8 +7,8 @@
 <p class="subtitle">Here's what you can do as {{ user.get_role_display }}.</p>
 
 <div class="card-grid">
-    {% if user.role == "HR" %}
-        <div class="card">Review hiring requests</div>
+        {% if user.role == "HR" %}
+        <a class="card" href="{% url 'vacancies:review_list' %}">Review hiring requests</a>
         <div class="card">Manage vacancies</div>
         <div class="card">Review AI matches and shortlist</div>
     {% elif user.role == "CANDIDATE" %}
@@ -18,8 +18,8 @@
         <div class="card">My interview requests</div>
         <div class="card">Score interviews</div>
     {% elif user.role == "DEPT_MANAGER" %}
-        <div class="card">Submit a hiring request</div>
-        <div class="card">Track my requests</div>
+        <a class="card" href="{% url 'vacancies:create_request' %}">Submit a hiring request</a>
+        <a class="card" href="{% url 'vacancies:my_requests' %}">Track my requests</a>
     {% elif user.role == "HIRING_MANAGER" %}
         <div class="card">Candidates waiting for a decision</div>
     {% elif user.role == "CLIENT" %}

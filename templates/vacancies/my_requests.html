@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block title %}My hiring requests – Hiring Copilot{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>My hiring requests</h1>
+    <a href="{% url 'vacancies:create_request' %}" class="btn btn-primary btn-inline">+ New request</a>
+</div>
+
+{% if requests %}
+<table class="table">
+    <thead>
+        <tr>
+            <th>Job title</th>
+            <th>Department</th>
+            <th>Level</th>
+            <th>Headcount</th>
+            <th>Status</th>
+            <th>Submitted</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for r in requests %}
+        <tr>
+            <td>{{ r.job_title }}</td>
+            <td>{{ r.department }}</td>
+            <td>{{ r.get_level_display }}</td>
+            <td>{{ r.headcount }}</td>
+            <td>
+                <span class="badge badge-{{ r.status|lower }}">{{ r.get_status_display }}</span>
+                {% if r.review_comment %}
+                    <div class="comment">HR: {{ r.review_comment }}</div>
+                {% endif %}
+            </td>
+            <td>{{ r.created_at|date:"d M Y" }}</td>
+            <td>
+                {% if r.status == "CHANGES" %}
+                    <a href="{% url 'vacancies:edit_request' r.pk %}">Edit and resubmit</a>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p class="subtitle">You haven't submitted any hiring requests yet.</p>
+{% endif %}
+{% endblock %}

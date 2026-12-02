@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block title %}Hiring requests – Hiring Copilot{% endblock %}
+
+{% block content %}
+<h1>Hiring requests</h1>
+
+<div class="filters">
+    {% for value, label in statuses %}
+        <a href="?status={{ value }}" class="{% if status == value %}active{% endif %}">{{ label }}</a>
+    {% endfor %}
+    <a href="?status=ALL" class="{% if status == 'ALL' %}active{% endif %}">All</a>
+</div>
+
+{% if requests %}
+<table class="table">
+    <thead>
+        <tr>
+            <th>Job title</th>
+            <th>Requested by</th>
+            <th>Department</th>
+            <th>Level</th>
+            <th>Headcount</th>
+            <th>Status</th>
+            <th>Submitted</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for r in requests %}
+        <tr>
+            <td>{{ r.job_title }}</td>
+            <td>{{ r.requested_by.username }}</td>
+            <td>{{ r.department }}</td>
+            <td>{{ r.get_level_display }}</td>
+            <td>{{ r.headcount }}</td>
+            <td><span class="badge badge-{{ r.status|lower }}">{{ r.get_status_display }}</span></td>
+            <td>{{ r.created_at|date:"d M Y" }}</td>
+            <td><a href="{% url 'vacancies:review_request' r.pk %}">Review</a></td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p class="subtitle">No requests here.</p>
+{% endif %}
+{% endblock %}
