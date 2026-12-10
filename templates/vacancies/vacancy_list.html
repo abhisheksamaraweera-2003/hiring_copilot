@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block title %}Vacancies – Hiring Copilot{% endblock %}
+
+{% block content %}
+<h1>Vacancies</h1>
+
+<h2>Approved requests waiting for a vacancy</h2>
+{% if waiting %}
+<table class="table">
+    <thead>
+        <tr>
+            <th>Job title</th>
+            <th>Department</th>
+            <th>Level</th>
+            <th>Headcount</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for r in waiting %}
+        <tr>
+            <td>{{ r.job_title }}</td>
+            <td>{{ r.department }}</td>
+            <td>{{ r.get_level_display }}</td>
+            <td>{{ r.headcount }}</td>
+            <td><a href="{% url 'vacancies:create_vacancy' r.pk %}">Create vacancy</a></td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p class="subtitle">No approved requests are waiting.</p>
+{% endif %}
+
+<h2>All vacancies</h2>
+{% if vacancies %}
+<table class="table">
+    <thead>
+        <tr>
+            <th>Title</th>
+            <th>Department</th>
+            <th>Client project</th>
+            <th>Status</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for v in vacancies %}
+        <tr>
+            <td>{{ v.title }}</td>
+            <td>{{ v.hiring_request.department }}</td>
+            <td>{% if v.is_client_project %}Yes{% else %}No{% endif %}</td>
+            <td><span class="badge badge-{{ v.status|lower }}">{{ v.get_status_display }}</span></td>
+            <td><a href="{% url 'vacancies:vacancy_detail' v.pk %}">View</a></td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p class="subtitle">No vacancies yet.</p>
+{% endif %}
+{% endblock %}

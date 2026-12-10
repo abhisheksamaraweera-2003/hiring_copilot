@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% block title %}Create vacancy – Hiring Copilot{% endblock %}
+
+{% block content %}
+<div class="form-card">
+    <h1>Create vacancy</h1>
+    <p class="subtitle">
+        From hiring request: {{ hiring_request.job_title }}
+        ({{ hiring_request.department }}, {{ hiring_request.get_level_display }},
+        headcount {{ hiring_request.headcount }})
+    </p>
+
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        {% for field in form %}
+            {% if field.name == "is_client_project" %}
+                <label class="checkbox">{{ field }} {{ field.label }}</label>
+            {% else %}
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+            {% endif %}
+            {% if field.errors %}
+                <p class="field-error">{{ field.errors.0 }}</p>
+            {% endif %}
+        {% endfor %}
+
+        <button type="submit" class="btn btn-primary">Save as draft</button>
+    </form>
+    <p><a href="{% url 'vacancies:vacancy_list' %}">Back to vacancies</a></p>
+</div>
+{% endblock %}

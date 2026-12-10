@@ -9,7 +9,7 @@
 <div class="card-grid">
         {% if user.role == "HR" %}
         <a class="card" href="{% url 'vacancies:review_list' %}">Review hiring requests</a>
-        <div class="card">Manage vacancies</div>
+        <a class="card" href="{% url 'vacancies:vacancy_list' %}">Manage vacancies</a>
         <div class="card">Review AI matches and shortlist</div>
     {% elif user.role == "CANDIDATE" %}
         <div class="card">View open vacancies</div>

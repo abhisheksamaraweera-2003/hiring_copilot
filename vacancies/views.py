@@ -3,8 +3,8 @@ from django.shortcuts import get_object_or_404, redirect, render
 
 from accounts.decorators import role_required
 
-from .forms import HiringRequestForm
-from .models import HiringRequest
+from .forms import HiringRequestForm, VacancyForm
+from .models import HiringRequest, Vacancy
 from accounts.notifications import notify, notify_role
 
 
@@ -119,3 +119,57 @@ def review_request(request, pk):
             return redirect("vacancies:review_list")
 
     return render(request, "vacancies/review_detail.html", {"hiring_request": hiring_request})
+
+@role_required("HR")
+def vacancy_list(request):
+    vacancies = Vacancy.objects.all()
+    waiting = HiringRequest.objects.filter(
+        status=HiringRequest.Status.APPROVED,
+        vacancy__isnull=True,
+    )
+    return render(request, "vacancies/vacancy_list.html", {"vacancies": vacancies, "waiting": waiting})
+
+
+@role_required("HR")
+def create_vacancy(request, request_pk):
+    hiring_request = get_object_or_404(
+        HiringRequest,
+        pk=request_pk,
+        status=HiringRequest.Status.APPROVED,
+    )
+
+    if Vacancy.objects.filter(hiring_request=hiring_request).exists():
+        messages.error(request, "A vacancy already exists for this hiring request.")
+        return redirect("vacancies:vacancy_list")
+
+    if request.method == "POST":
+        form = VacancyForm(request.POST, request.FILES)
+        if form.is_valid():
+            vacancy = form.save(commit=False)
+            vacancy.hiring_request = hiring_request
+            vacancy.created_by = request.user
+            vacancy.save()
+            notify(
+                hiring_request.requested_by,
+                f"A vacancy was created for your request '{hiring_request.job_title}'.",
+            )
+            messages.success(request, "Vacancy created as a draft.")
+            return redirect("vacancies:vacancy_detail", pk=vacancy.pk)
+    else:
+        form = VacancyForm(initial={"title": hiring_request.job_title})
+
+    return render(
+        request,
+        "vacancies/vacancy_form.html",
+        {"form": form, "hiring_request": hiring_request},
+    )
+
+
+@role_required("HR")
+def vacancy_detail(request, pk):
+    vacancy = get_object_or_404(Vacancy, pk=pk)
+    return render(
+        request,
+        "vacancies/vacancy_detail.html",
+        {"vacancy": vacancy, "requirements": vacancy.requirements.all()},
+    )

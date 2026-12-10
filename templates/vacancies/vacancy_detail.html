@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block title %}{{ vacancy.title }} – Hiring Copilot{% endblock %}
+
+{% block content %}
+<div class="form-card">
+    <h1>{{ vacancy.title }}</h1>
+    <p class="subtitle">
+        <span class="badge badge-{{ vacancy.status|lower }}">{{ vacancy.get_status_display }}</span>
+    </p>
+
+    <dl class="details">
+        <dt>Department</dt>
+        <dd>{{ vacancy.hiring_request.department }}</dd>
+
+        <dt>Level</dt>
+        <dd>{{ vacancy.hiring_request.get_level_display }}</dd>
+
+        <dt>Client project</dt>
+        <dd>{% if vacancy.is_client_project %}Yes{% else %}No{% endif %}</dd>
+
+        <dt>Created by</dt>
+        <dd>{{ vacancy.created_by.username }}</dd>
+
+        <dt>Job description</dt>
+        <dd><a href="{{ vacancy.jd_file.url }}" target="_blank">Open file</a></dd>
+    </dl>
+
+    <h2>Skills</h2>
+    <ul class="skill-list">
+        {% for req in requirements %}
+            <li>
+                <strong>{{ req.skill }}</strong>
+                <span class="badge badge-{{ req.type|lower }}">{{ req.get_type_display }}</span>
+                <span class="comment">{{ req.get_source_display }}</span>
+            </li>
+        {% empty %}
+            <li class="subtitle">No skills yet. AI extraction comes next.</li>
+        {% endfor %}
+    </ul>
+
+    <p><a href="{% url 'vacancies:vacancy_list' %}">Back to vacancies</a></p>
+</div>
+{% endblock %}
