@@ -26,6 +26,16 @@
         <dd><a href="{{ vacancy.jd_file.url }}" target="_blank">Open file</a></dd>
     </dl>
 
+    {# Extracted JD text, hidden until HR clicks to open it #}
+    {% if jd_error %}
+        <div class="message message-error">{{ jd_error }}</div>
+    {% else %}
+        <details class="jd-preview">
+            <summary>Show extracted job description text</summary>
+            <pre>{{ jd_text }}</pre>
+        </details>
+    {% endif %}
+
     <h2>Skills</h2>
     <ul class="skill-list">
         {% for req in requirements %}

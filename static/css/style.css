@@ -414,3 +414,25 @@ h2 {
     padding: 8px 0;
     border-bottom: 1px solid var(--border);
 }
+
+/* ===== Extracted JD text preview ===== */
+.jd-preview {
+    margin: 16px 0;
+}
+
+.jd-preview summary {
+    cursor: pointer;
+    color: var(--primary);
+    font-weight: 600;
+}
+
+.jd-preview pre {
+    white-space: pre-wrap; /* wrap long lines instead of scrolling sideways */
+    background: #f9fafb;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 12px;
+    max-height: 300px; /* long JDs scroll inside the box */
+    overflow-y: auto;
+    font-size: 13px;
+}

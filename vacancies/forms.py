@@ -1,7 +1,9 @@
+from curses import error
+
 from django import forms
 
 from .models import HiringRequest, Vacancy
-
+from .jd_reader import JDReadError, extract_text
 
 class HiringRequestForm(forms.ModelForm):
     class Meta:
@@ -31,6 +33,15 @@ class VacancyForm(forms.ModelForm):
 
     def clean_jd_file(self):
         jd_file = self.cleaned_data["jd_file"]
+
+        # limit the size to 5 MB (file safety requirement)
         if jd_file.size > 5 * 1024 * 1024:
             raise forms.ValidationError("The file is too large. The maximum size is 5 MB.")
+
+        # make sure we can actually read text from it before saving
+        try:
+            extract_text(jd_file)
+        except JDReadError as error:
+            raise forms.ValidationError(str(error))  # show our friendly message under the field
+
         return jd_file

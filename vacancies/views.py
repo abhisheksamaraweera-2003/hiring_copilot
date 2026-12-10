@@ -6,6 +6,7 @@ from accounts.decorators import role_required
 from .forms import HiringRequestForm, VacancyForm
 from .models import HiringRequest, Vacancy
 from accounts.notifications import notify, notify_role
+from .jd_reader import JDReadError, extract_text
 
 
 @role_required("DEPT_MANAGER")
@@ -164,12 +165,25 @@ def create_vacancy(request, request_pk):
         {"form": form, "hiring_request": hiring_request},
     )
 
-
 @role_required("HR")
 def vacancy_detail(request, pk):
     vacancy = get_object_or_404(Vacancy, pk=pk)
+
+    # read the JD text so HR can check it (and so we know it works before AI extraction)
+    jd_text = ""
+    jd_error = ""
+    try:
+        jd_text = extract_text(vacancy.jd_file)
+    except JDReadError as error:
+        jd_error = str(error)
+
     return render(
         request,
         "vacancies/vacancy_detail.html",
-        {"vacancy": vacancy, "requirements": vacancy.requirements.all()},
+        {
+            "vacancy": vacancy,
+            "requirements": vacancy.requirements.all(),  # the vacancy's skills
+            "jd_text": jd_text,
+            "jd_error": jd_error,
+        },
     )
