@@ -12,4 +12,5 @@ urlpatterns = [
     ),
     path("logout/", auth_views.LogoutView.as_view(), name="logout"),
     path("hr-test/", views.hr_test, name="hr_test"),
+    path("notifications/", views.notification_list, name="notifications"),
 ]

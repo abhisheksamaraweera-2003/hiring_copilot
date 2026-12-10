@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+
+{% block title %}Notifications – Hiring Copilot{% endblock %}
+
+{% block content %}
+<h1>Notifications</h1>
+
+<ul class="notif-list">
+    {% for n in notifications %}
+        <li class="{% if not n.is_read %}unread{% endif %}">
+            <div>{{ n.message }}</div>
+            <div class="comment">{{ n.created_at|date:"d M Y, H:i" }}</div>
+        </li>
+    {% empty %}
+        <li>You have no notifications.</li>
+    {% endfor %}
+</ul>
+{% endblock %}

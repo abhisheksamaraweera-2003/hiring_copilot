@@ -5,6 +5,7 @@ from accounts.decorators import role_required
 
 from .forms import HiringRequestForm
 from .models import HiringRequest
+from accounts.notifications import notify, notify_role
 
 
 @role_required("DEPT_MANAGER")
@@ -22,6 +23,11 @@ def create_request(request):
             hiring_request.requested_by = request.user
             hiring_request.status = HiringRequest.Status.PENDING
             hiring_request.save()
+            notify_role(
+                "HR",
+                f"New hiring request: {hiring_request.job_title} from {request.user.username}.",
+            )
+
             messages.success(request, "Your hiring request was submitted to HR.")
             return redirect("vacancies:my_requests")
     else:
@@ -44,6 +50,10 @@ def edit_request(request, pk):
             hiring_request = form.save(commit=False)
             hiring_request.status = HiringRequest.Status.PENDING
             hiring_request.save()
+            notify_role(
+                "HR",
+                f"Hiring request resubmitted: {hiring_request.job_tittle} from {request.user.username}.",
+            )
             messages.success(request, "Your request was resubmitted to HR.")
             return redirect("vacancies:my_requests")
     else:
@@ -97,6 +107,14 @@ def review_request(request, pk):
             hiring_request.review_comment = comment
             hiring_request.reviewed_by = request.user
             hiring_request.save()
+            message = f"Your hiring request '{hiring_request.job_tittle}' was {hiring_request.get_status_display().lower()}."
+            if comment:
+                message += f" Comment: {comment}"
+            notify(hiring_request.requested_by, message[:255])
+            notify_role(
+                "HR",
+                f"Hiring request updated: {hiring_request.job_title} from {hiring_request.requested_by.username}.",
+            )
             messages.success(request, f"Request {hiring_request.get_status_display().lower()}.")
             return redirect("vacancies:review_list")
 

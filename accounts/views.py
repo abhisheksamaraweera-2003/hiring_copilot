@@ -19,3 +19,9 @@ def home(request):
 @role_required("HR")
 def hr_test(request):
     return render(request, "accounts/hr_test.html")
+
+@login_required
+def notification_list(request):
+    notifications = list(request.user.notifications.all()[:50])
+    request.user.notifications.filter(is_read=False).update(is_read=True)
+    return render(request, "accounts/notifications.html", {"notifications": notifications})

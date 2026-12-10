@@ -1,5 +1,6 @@
 from django.conf import settings
 from django.db import models
+from django.core.validators import FileExtensionValidator
 
 
 class HiringRequest(models.Model):
@@ -44,3 +45,61 @@ class HiringRequest(models.Model):
     def __str__(self):
         return f"{self.job_title} ({self.get_status_display()})"
 
+class Vacancy(models.Model):
+    class Status(models.TextChoices):
+        DRAFT = "DRAFT", "Draft"
+        OPEN = "OPEN", "Open"
+        CLOSED = "CLOSED", "Closed"
+
+    hiring_request = models.OneToOneField(
+        HiringRequest,
+        on_delete=models.PROTECT,
+        related_name="vacancy",
+    )
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name="created_vacancies",
+    )
+    title = models.CharField(max_length=150)
+    jd_file = models.FileField(
+        upload_to="job_descriptions/",
+        validators=[FileExtensionValidator(["pdf", "docx"])],
+    )
+    is_client_project = models.BooleanField(default=False)
+    status = models.CharField(
+        max_length=10,
+        choices=Status.choices,
+        default=Status.DRAFT,
+    )
+    opened_at = models.DateTimeField(null=True, blank=True)
+    closed_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-id"]
+        verbose_name_plural = "vacancies"
+
+    def __str__(self):
+          return f"{self.title} ({self.get_status_display()})"
+
+
+class Requirement(models.Model):
+    class Type(models.TextChoices):
+        MUST = "MUST", "Must-have"
+        NICE = "NICE", "Nice-to-have"
+
+    class Source(models.TextChoices):
+        AI = "AI", "Extracted by AI"
+        HR = "HR", "Added by HR"
+
+    vacancy = models.ForeignKey(
+        Vacancy,
+        on_delete=models.CASCADE,
+        related_name="requirements",
+    )
+    skill = models.CharField(max_length=100)
+    type = models.CharField(max_length=4, choices=Type.choices)
+    source = models.CharField(max_length=2, choices=Source.choices, default=Source.HR)
+
+    def __str__(self):
+        return self.skill
