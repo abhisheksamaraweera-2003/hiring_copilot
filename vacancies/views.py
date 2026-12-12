@@ -7,6 +7,8 @@ from .forms import HiringRequestForm, VacancyForm
 from .models import HiringRequest, Vacancy
 from accounts.notifications import notify, notify_role
 from .jd_reader import JDReadError, extract_text
+from .ai_service import extract_skills
+from .models import HiringRequest, Requirement, Vacancy
 
 
 @role_required("DEPT_MANAGER")
@@ -108,7 +110,7 @@ def review_request(request, pk):
             hiring_request.review_comment = comment
             hiring_request.reviewed_by = request.user
             hiring_request.save()
-            message = f"Your hiring request '{hiring_request.job_tittle}' was {hiring_request.get_status_display().lower()}."
+            message = f"Your hiring request '{hiring_request.job_title}' was {hiring_request.get_status_display().lower()}."
             if comment:
                 message += f" Comment: {comment}"
             notify(hiring_request.requested_by, message[:255])
@@ -187,3 +189,58 @@ def vacancy_detail(request, pk):
             "jd_error": jd_error,
         },
     )
+
+@role_required("HR")
+def extract_vacancy_skills(request, pk):
+    """Run AI skill extraction for a draft vacancy (POST only)."""
+    vacancy = get_object_or_404(Vacancy, pk=pk)
+
+    if request.method != "POST":
+        return redirect("vacancies:vacancy_detail", pk=pk)  # only the button can trigger this
+
+    if vacancy.status != Vacancy.Status.DRAFT:
+        messages.error(request, "Skills can only be extracted while the vacancy is a draft.")
+        return redirect("vacancies:vacancy_detail", pk=pk)
+
+    # 1. get the JD text
+    try:
+        jd_text = extract_text(vacancy.jd_file)
+    except JDReadError as error:
+        messages.error(request, str(error))
+        return redirect("vacancies:vacancy_detail", pk=pk)
+
+    # 2. ask the AI (or the backup reader) for the skills
+    skills, method = extract_skills(jd_text)
+
+    # ⬇ CHANGED: 3. save the skills with an honest label of where they came from
+    if method == "ai":
+        source = Requirement.Source.AI
+    else:
+        source = Requirement.Source.RULES
+
+    # replace old automatic suggestions (AI or rule-based), but keep skills HR added by hand
+    vacancy.requirements.filter(
+        source__in=[Requirement.Source.AI, Requirement.Source.RULES]
+    ).delete()
+
+    for skill in skills["must"]:
+        Requirement.objects.create(
+            vacancy=vacancy, skill=skill, type=Requirement.Type.MUST, source=source
+        )
+    for skill in skills["nice"]:
+        Requirement.objects.create(
+            vacancy=vacancy, skill=skill, type=Requirement.Type.NICE, source=source
+        )
+    # ⬆ END OF CHANGED PART
+
+    # 4. tell HR what happened
+    total = len(skills["must"]) + len(skills["nice"])
+    if method == "ai":
+        messages.success(request, f"The AI suggested {total} skills. Please review them.")
+    else:
+        messages.warning(
+            request,
+            f"The AI service isn't set up or didn't respond, so {total} skills were read "
+            "with the simple rule-based reader. Please check them carefully.",
+        )
+    return redirect("vacancies:vacancy_detail", pk=pk)

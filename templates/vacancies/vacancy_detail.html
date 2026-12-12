@@ -37,6 +37,17 @@
     {% endif %}
 
     <h2>Skills</h2>
+
+    {# AI extraction button - only while the vacancy is a draft #}
+    {% if vacancy.status == "DRAFT" %}
+        <form method="post" action="{% url 'vacancies:extract_skills' vacancy.pk %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-primary btn-inline">
+                {% if requirements %}Extract skills again{% else %}Extract skills with AI{% endif %}
+            </button>
+        </form>
+    {% endif %}
+
     <ul class="skill-list">
         {% for req in requirements %}
             <li>
@@ -52,3 +63,4 @@
     <p><a href="{% url 'vacancies:vacancy_list' %}">Back to vacancies</a></p>
 </div>
 {% endblock %}
+

@@ -436,3 +436,15 @@ h2 {
     overflow-y: auto;
     font-size: 13px;
 }
+
+/* ===== Warning message (yellow) ===== */
+.message-warning { background: #fef3c7; color: #92400e; }
+
+/* ===== Keep badges on one line; let long skill names wrap instead ===== */
+.badge {
+    white-space: nowrap; /* never break a badge across lines */
+}
+
+.skill-list li strong {
+    flex: 1; /* the skill name takes the spare space and wraps if needed */
+}

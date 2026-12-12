@@ -9,11 +9,14 @@ https://docs.djangoproject.com/en/6.1/topics/settings/
 For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.1/ref/settings/
 """
-
+import os 
 from pathlib import Path
+
+from dotenv import load_dotenv  # reads the .env file
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
+load_dotenv(BASE_DIR / ".env")  # load secret settings from the .env file
 
 
 # Quick-start development settings - unsuitable for production
@@ -24,9 +27,6 @@ SECRET_KEY = 'django-insecure-$86wl%)%zh9##&v2vo+$@6m0)jc9dm3(czw5$uln6(&2qz0^qw
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
-
-ALLOWED_HOSTS = []
-
 
 # Application definition
 
@@ -140,3 +140,16 @@ LOGOUT_REDIRECT_URL = "login"
 
 MEDIA_URL = "media/"
 MEDIA_ROOT = BASE_DIR / "media"
+
+import os  # lets Python read environment variables
+
+from dotenv import load_dotenv  # reads the .env file
+
+# AI settings (values come from the .env file)
+AI_PROVIDER = os.getenv("AI_PROVIDER", "groq")  # "groq" or "anthropic"
+
+GROQ_API_KEY = os.getenv("GROQ_API_KEY", "")
+GROQ_MODEL = os.getenv("GROQ_MODEL", "openai/gpt-oss-120b")
+
+ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY", "")
+ANTHROPIC_MODEL = os.getenv("ANTHROPIC_MODEL", "claude-haiku-5-5")

@@ -90,6 +90,7 @@ class Requirement(models.Model):
 
     class Source(models.TextChoices):
         AI = "AI", "Extracted by AI"
+        RULES = "RULES", "Read by rule-based reader"
         HR = "HR", "Added by HR"
 
     vacancy = models.ForeignKey(
@@ -99,7 +100,7 @@ class Requirement(models.Model):
     )
     skill = models.CharField(max_length=100)
     type = models.CharField(max_length=4, choices=Type.choices)
-    source = models.CharField(max_length=2, choices=Source.choices, default=Source.HR)
+    source = models.CharField(max_length=5, choices=Source.choices, default=Source.HR)
 
     def __str__(self):
         return self.skill

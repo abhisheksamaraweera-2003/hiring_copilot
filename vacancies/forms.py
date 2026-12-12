@@ -1,9 +1,7 @@
-from curses import error
-
 from django import forms
 
-from .models import HiringRequest, Vacancy
 from .jd_reader import JDReadError, extract_text
+from .models import HiringRequest, Vacancy
 
 class HiringRequestForm(forms.ModelForm):
     class Meta:

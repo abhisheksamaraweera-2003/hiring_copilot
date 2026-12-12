@@ -14,4 +14,5 @@ urlpatterns = [
     path("vacancies/", views.vacancy_list, name="vacancy_list"),
     path("vacancies/new/<int:request_pk>/", views.create_vacancy, name="create_vacancy"),
     path("vacancies/<int:pk>/", views.vacancy_detail, name="vacancy_detail"),
+    path("vacancies/<int:pk>/extract-skills/", views.extract_vacancy_skills, name="extract_skills"),
 ]
