@@ -8,8 +8,8 @@
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
 </head>
 <body>
-    {% if user.is_authenticated %}
-        <header class="topbar">
+        {% if user.is_authenticated %}
+    <header class="topbar">
         <a href="{% url 'home' %}" class="brand">Hiring Copilot</a>
         <nav class="user-area">
             <a href="{% url 'home' %}" class="nav-link">Home</a>
@@ -23,6 +23,17 @@
                 {% csrf_token %}
                 <button type="submit" class="btn btn-light">Log out</button>
             </form>
+        </nav>
+    </header>
+    {% else %}
+
+    {# simple header for visitors who aren't logged in #}
+    <header class="topbar">
+        <a href="{% url 'candidates:job_list' %}" class="brand">Hiring Copilot</a>
+        <nav class="user-area">
+            <a href="{% url 'candidates:job_list' %}" class="nav-link">Jobs</a>
+            <a href="{% url 'login' %}" class="nav-link">Log in</a>
+            <a href="{% url 'register' %}" class="btn btn-light">Create account</a>
         </nav>
     </header>
     {% endif %}

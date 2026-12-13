@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block title %}{{ job.title }} – Hiring Copilot{% endblock %}
+
+{% block content %}
+<div class="form-card wide-card">
+    <h1>{{ job.title }}</h1>
+
+    <dl class="details">
+        <dt>Department</dt>
+        <dd>{{ job.hiring_request.department }}</dd>
+
+        <dt>Level</dt>
+        <dd>{{ job.hiring_request.get_level_display }}</dd>
+
+        <dt>Posted</dt>
+        <dd>{{ job.opened_at|date:"d M Y" }}</dd>
+
+        <dt>Full description</dt>
+        <dd><a href="{{ job.jd_file.url }}" target="_blank">Read the job description</a></dd>
+    </dl>
+
+    <h2>What you must have</h2>
+    <ul class="tag-list">
+        {% for skill in must_skills %}
+            <li class="badge badge-must">{{ skill.skill }}</li>
+        {% empty %}
+            <li class="subtitle">No required skills listed.</li>
+        {% endfor %}
+    </ul>
+
+    <h2>Nice to have</h2>
+    <ul class="tag-list">
+        {% for skill in nice_skills %}
+            <li class="badge badge-nice">{{ skill.skill }}</li>
+        {% empty %}
+            <li class="subtitle">None listed.</li>
+        {% endfor %}
+    </ul>
+
+    {# Apply area: depends on who is looking #}
+    <div class="apply-box">
+        {% if not user.is_authenticated %}
+            <p><a href="{% url 'login' %}">Log in</a> or <a href="{% url 'register' %}">create an account</a> to apply.</p>
+        {% elif user.role == "CANDIDATE" %}
+            {% if application %}
+                <div class="message message-info">
+                    You applied on {{ application.created_at|date:"d M Y" }}.
+                    Status: <strong>{{ application.get_stage_display }}</strong>
+                </div>
+            {% else %}
+                <a href="{% url 'candidates:apply' job.pk %}" class="btn btn-primary">Apply for this job</a>
+            {% endif %}
+        {% else %}
+            <p class="subtitle">Only candidates can apply for jobs.</p>
+        {% endif %}
+    </div>
+
+    <p><a href="{% url 'candidates:job_list' %}">Back to all jobs</a></p>
+</div>
+{% endblock %}

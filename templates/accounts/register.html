@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% block title %}Create an account – Hiring Copilot{% endblock %}
+
+{% block content %}
+<div class="login-card">
+    <h1>Create a candidate account</h1>
+    <p class="subtitle">Apply for jobs and track your applications.</p>
+
+    {# errors that aren't about a single field #}
+    {% for error in form.non_field_errors %}
+        <p class="error">{{ error }}</p>
+    {% endfor %}
+
+    <form method="post">
+        {% csrf_token %}
+        {% for field in form %}
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.errors %}
+                <p class="field-error">{{ field.errors.0 }}</p>
+            {% endif %}
+        {% endfor %}
+
+        <p class="comment">Your password needs at least 8 characters and can't be only numbers or too common.</p>
+
+        <button type="submit" class="btn btn-primary">Create account</button>
+    </form>
+
+    <p class="comment">Already have an account? <a href="{% url 'login' %}">Log in</a></p>
+</div>
+{% endblock %}

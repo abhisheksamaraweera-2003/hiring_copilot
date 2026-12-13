@@ -41,6 +41,7 @@ body {
 }
 
 .topbar a { color: white; text-decoration: none; }  /* every header link is white */
+.topbar a.btn-light { color: var(--primary); }  /* button-style links in the header keep purple text */
 .brand { font-size: 20px; font-weight: bold; }
 
 .user-area { display: flex; align-items: center; gap: 12px; }
@@ -296,6 +297,62 @@ a.card:hover { border-color: var(--primary); color: var(--primary); }
     margin-bottom: 10px;
 }
 .notif-list li.unread { border-left: 4px solid var(--primary); font-weight: 600; }
+
+/* ---------- Candidate portal ---------- */
+.job-card h3 { margin: 0 0 8px; font-size: 18px; }
+.job-meta { margin: 4px 0; font-weight: normal; color: var(--muted); font-size: 14px; }
+
+/* skills shown as a row of badges that wrap onto new lines */
+.tag-list { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.tag-list li.badge { font-size: 13px; padding: 5px 12px; }
+
+.apply-box { margin: 28px 0 8px; padding-top: 20px; border-top: 1px solid var(--border); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }  /* greyed-out disabled buttons */
+
+/* the AI-use and data retention notice */
+.notice {
+    background: #f5f3ff;
+    border: 1px solid #ddd6fe;
+    border-radius: 8px;
+    padding: 4px 20px 12px;
+    margin: 20px 0;
+}
+.notice h2 { margin-top: 12px; }
+.notice li { margin-bottom: 8px; line-height: 1.5; }
+
+/* ---- My applications: card + stepper ---- */
+.app-card { background: #fff; border: 1px solid #e5e7eb; border-radius: 10px;
+            padding: 20px; margin-bottom: 16px; }
+.app-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.app-head h2 { margin: 0 0 4px; font-size: 1.15rem; }
+.status-badge { background: #eef2ff; color: var(--primary); font-size: 0.8rem; font-weight: 600;
+                padding: 4px 10px; border-radius: 999px; white-space: nowrap; }
+
+.stepper { display: flex; list-style: none; padding: 0; margin: 20px 0 0; }
+.step { flex: 1; position: relative; text-align: center; font-size: 0.8rem; color: #9ca3af; }
+/* grey line joining this circle to the previous one */
+.step::before { content: ""; position: absolute; top: 14px; left: -50%; width: 100%;
+                height: 2px; background: #e5e7eb; }
+.step:first-child::before { display: none; }
+.step .dot { position: relative; z-index: 1; display: inline-flex; align-items: center;
+             justify-content: center; width: 28px; height: 28px; border-radius: 50%;
+             background: #fff; border: 2px solid #e5e7eb; font-weight: 600; margin-bottom: 6px; }
+.step-label { display: block; }
+
+/* reached steps */
+.step.done, .step.current { color: #1f2937; }
+.step.done::before, .step.current::before { background: var(--primary); }
+.step.done .dot { background: var(--primary); border-color: var(--primary); color: #fff; }
+.step.current .dot { border-color: var(--primary); color: var(--primary); }
+.step.current .step-label { font-weight: 600; }
+
+/* phones: steps go top to bottom */
+@media (max-width: 700px) {
+  .stepper { flex-direction: column; gap: 10px; }
+  .step { display: flex; align-items: center; gap: 10px; text-align: left; }
+  .step::before { display: none; }
+  .step .dot { margin-bottom: 0; }
+}
 
 /* ---------- 9. Phones and small screens (700px wide or less) ---------- */
 @media (max-width: 700px) {

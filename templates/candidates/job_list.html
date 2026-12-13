@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{% block title %}Open jobs – Hiring Copilot{% endblock %}
+
+{% block content %}
+<h1>Open jobs</h1>
+<p class="subtitle">Browse our current vacancies. Create an account to apply.</p>
+
+<div class="card-grid">
+    {% for job in jobs %}
+        <a class="card job-card" href="{% url 'candidates:job_detail' job.pk %}">
+            <h3>{{ job.title }}</h3>
+            <p class="job-meta">{{ job.hiring_request.department }} · {{ job.hiring_request.get_level_display }}</p>
+            <p class="job-meta">Posted {{ job.opened_at|date:"d M Y" }}</p>
+        </a>
+    {% empty %}
+        <p class="subtitle">There are no open jobs right now. Please check back later.</p>
+    {% endfor %}
+</div>
+{% endblock %}

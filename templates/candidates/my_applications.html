@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}My applications{% endblock %}
+
+{% block content %}
+<h1>My applications</h1>
+<p class="subtitle">Track where each of your applications is in the hiring process.</p>
+
+{% for app in applications %}
+  <div class="app-card">
+    <div class="app-head">
+      <div>
+        <h2>{{ app.vacancy.title }}</h2>
+        <p class="job-meta">Applied {{ app.created_at|date:"d M Y, H:i" }}</p>
+      </div>
+      <span class="status-badge">{{ app.get_stage_display }}</span>
+    </div>
+
+    {% if app.outcome %}
+      <p><strong>Result:</strong> {{ app.get_outcome_display }}</p>
+    {% endif %}
+
+    <!-- Stepper: one circle per stage, coloured by its status -->
+    <ol class="stepper">
+      {% for label, status in app.progress_steps %}
+        <li class="step {{ status }}">
+          <span class="dot">{% if status == "done" %}✓{% else %}{{ forloop.counter }}{% endif %}</span>
+          <span class="step-label">{{ label }}</span>
+        </li>
+      {% endfor %}
+    </ol>
+  </div>
+{% empty %}
+  <p>You haven't applied for any jobs yet.</p>
+  <a class="btn" href="{% url 'candidates:job_list' %}">Browse open jobs</a>
+{% endfor %}
+{% endblock %}

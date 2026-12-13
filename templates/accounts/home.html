@@ -12,8 +12,8 @@
         <a class="card" href="{% url 'vacancies:vacancy_list' %}">Manage vacancies</a>
         <div class="card">Review AI matches and shortlist</div>
     {% elif user.role == "CANDIDATE" %}
-        <div class="card">View open vacancies</div>
-        <div class="card">Track my applications</div>
+        <a class="card" href="{% url 'candidates:job_list' %}">View open vacancies</a>
+        <a class="card" href="{% url 'candidates:my_applications' %}">Track my applications</a>
     {% elif user.role == "INTERVIEWER" %}
         <div class="card">My interview requests</div>
         <div class="card">Score interviews</div>
