@@ -3,12 +3,13 @@
 {% block title %}{{ vacancy.title }} – Hiring Copilot{% endblock %}
 
 {% block content %}
-<div class="form-card">
+<div class="form-card wide-card">
     <h1>{{ vacancy.title }}</h1>
     <p class="subtitle">
         <span class="badge badge-{{ vacancy.status|lower }}">{{ vacancy.get_status_display }}</span>
     </p>
 
+    {# Vacancy details: label | value #}
     <dl class="details">
         <dt>Department</dt>
         <dd>{{ vacancy.hiring_request.department }}</dd>
@@ -48,19 +49,56 @@
         </form>
     {% endif %}
 
+    {# The skills list: name | type | source | buttons (buttons only while Draft) #}
     <ul class="skill-list">
         {% for req in requirements %}
             <li>
                 <strong>{{ req.skill }}</strong>
                 <span class="badge badge-{{ req.type|lower }}">{{ req.get_type_display }}</span>
                 <span class="comment">{{ req.get_source_display }}</span>
+
+                {% if vacancy.status == "DRAFT" %}
+                    <div class="skill-actions">
+                        <form method="post" action="{% url 'vacancies:toggle_skill_type' vacancy.pk req.pk %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn-small">
+                                {% if req.type == "MUST" %}Make nice-to-have{% else %}Make must-have{% endif %}
+                            </button>
+                        </form>
+                        <form method="post" action="{% url 'vacancies:remove_skill' vacancy.pk req.pk %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn-small btn-small-danger">Remove</button>
+                        </form>
+                    </div>
+                {% endif %}
             </li>
         {% empty %}
-            <li class="subtitle">No skills yet. AI extraction comes next.</li>
+            <li class="subtitle">No skills yet. Click the button above to extract them.</li>
         {% endfor %}
     </ul>
+
+    {# Add a skill by hand, and publish - only while Draft #}
+    {% if vacancy.status == "DRAFT" %}
+        <form method="post" action="{% url 'vacancies:add_skill' vacancy.pk %}" class="add-skill">
+            {% csrf_token %}
+            {{ skill_form.skill }}
+            {{ skill_form.type }}
+            <button type="submit" class="btn btn-light-outline">Add skill</button>
+        </form>
+
+        <form method="post" action="{% url 'vacancies:publish_vacancy' vacancy.pk %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-success publish-btn"
+                    onclick="return confirm('Publish this vacancy? Skills can no longer be changed after publishing.');">
+                Publish vacancy
+            </button>
+        </form>
+    {% else %}
+        <div class="message message-info">
+            Published on {{ vacancy.opened_at|date:"d M Y, H:i" }}. Skills are locked because candidates may be applying.
+        </div>
+    {% endif %}
 
     <p><a href="{% url 'vacancies:vacancy_list' %}">Back to vacancies</a></p>
 </div>
 {% endblock %}
-

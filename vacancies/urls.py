@@ -15,4 +15,9 @@ urlpatterns = [
     path("vacancies/new/<int:request_pk>/", views.create_vacancy, name="create_vacancy"),
     path("vacancies/<int:pk>/", views.vacancy_detail, name="vacancy_detail"),
     path("vacancies/<int:pk>/extract-skills/", views.extract_vacancy_skills, name="extract_skills"),
+
+    path("vacancies/<int:pk>/skills/add/", views.add_skill, name="add_skill"),
+    path("vacancies/<int:pk>/skills/<int:req_pk>/remove/", views.remove_skill, name="remove_skill"),
+    path("vacancies/<int:pk>/skills/<int:req_pk>/toggle/", views.toggle_skill_type, name="toggle_skill_type"),
+    path("vacancies/<int:pk>/publish/", views.publish_vacancy, name="publish_vacancy"),
 ]

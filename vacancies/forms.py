@@ -1,7 +1,7 @@
 from django import forms
 
 from .jd_reader import JDReadError, extract_text
-from .models import HiringRequest, Vacancy
+from .models import HiringRequest, Requirement, Vacancy
 
 class HiringRequestForm(forms.ModelForm):
     class Meta:
@@ -43,3 +43,11 @@ class VacancyForm(forms.ModelForm):
             raise forms.ValidationError(str(error))  # show our friendly message under the field
 
         return jd_file
+
+class RequirementForm(forms.ModelForm):
+    """Small form HR uses to add one skill by hand."""
+
+    class Meta:
+        model = Requirement
+        fields = ["skill", "type"]  # source is set to "HR" in the view, not chosen by the user
+        labels = {"skill": "New skill", "type": "Type"}

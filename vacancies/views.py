@@ -3,12 +3,13 @@ from django.shortcuts import get_object_or_404, redirect, render
 
 from accounts.decorators import role_required
 
-from .forms import HiringRequestForm, VacancyForm
+from .forms import HiringRequestForm, RequirementForm, VacancyForm
 from .models import HiringRequest, Vacancy
 from accounts.notifications import notify, notify_role
 from .jd_reader import JDReadError, extract_text
 from .ai_service import extract_skills
 from .models import HiringRequest, Requirement, Vacancy
+from django.utils import timezone  # for the publish date and time
 
 
 @role_required("DEPT_MANAGER")
@@ -187,6 +188,7 @@ def vacancy_detail(request, pk):
             "requirements": vacancy.requirements.all(),  # the vacancy's skills
             "jd_text": jd_text,
             "jd_error": jd_error,
+            "skill_form": RequirementForm(),  # empty form for adding a skill
         },
     )
 
@@ -243,4 +245,102 @@ def extract_vacancy_skills(request, pk):
             f"The AI service isn't set up or didn't respond, so {total} skills were read "
             "with the simple rule-based reader. Please check them carefully.",
         )
+    return redirect("vacancies:vacancy_detail", pk=pk)
+
+def _editable_vacancy(request, pk):
+    """Return the vacancy if it can still be edited (POST + draft), otherwise None.
+
+    A small helper so every edit view doesn't repeat the same checks.
+    """
+    vacancy = get_object_or_404(Vacancy, pk=pk)
+    if request.method != "POST":
+        return None  # changes only come from form buttons
+    if vacancy.status != Vacancy.Status.DRAFT:
+        messages.error(request, "This vacancy is published, so its skills can't be changed.")
+        return None
+    return vacancy
+
+
+@role_required("HR")
+def add_skill(request, pk):
+    """HR adds one skill by hand."""
+    vacancy = _editable_vacancy(request, pk)
+    if vacancy is None:
+        return redirect("vacancies:vacancy_detail", pk=pk)
+
+    form = RequirementForm(request.POST)
+    if not form.is_valid():
+        messages.error(request, "Please enter a skill name and choose a type.")
+        return redirect("vacancies:vacancy_detail", pk=pk)
+
+    skill_name = form.cleaned_data["skill"].strip()
+
+    # don't allow the same skill twice (ignoring capital letters)
+    if vacancy.requirements.filter(skill__iexact=skill_name).exists():
+        messages.error(request, f"'{skill_name}' is already in the list.")
+        return redirect("vacancies:vacancy_detail", pk=pk)
+
+    requirement = form.save(commit=False)
+    requirement.skill = skill_name
+    requirement.vacancy = vacancy
+    requirement.source = Requirement.Source.HR  # always labelled as added by HR
+    requirement.save()
+    messages.success(request, f"Added '{skill_name}'.")
+    return redirect("vacancies:vacancy_detail", pk=pk)
+
+
+@role_required("HR")
+def remove_skill(request, pk, req_pk):
+    """HR removes one skill."""
+    vacancy = _editable_vacancy(request, pk)
+    if vacancy is None:
+        return redirect("vacancies:vacancy_detail", pk=pk)
+
+    # the skill must belong to THIS vacancy (stops editing other vacancies via the URL)
+    requirement = get_object_or_404(Requirement, pk=req_pk, vacancy=vacancy)
+    skill_name = requirement.skill
+    requirement.delete()
+    messages.success(request, f"Removed '{skill_name}'.")
+    return redirect("vacancies:vacancy_detail", pk=pk)
+
+
+@role_required("HR")
+def publish_vacancy(request, pk):
+    """HR publishes the vacancy so candidates can see it."""
+    vacancy = _editable_vacancy(request, pk)
+    if vacancy is None:
+        return redirect("vacancies:vacancy_detail", pk=pk)
+
+    # a vacancy needs at least one must-have skill, or CV matching has nothing to check
+    if not vacancy.requirements.filter(type=Requirement.Type.MUST).exists():
+        messages.error(request, "Add at least one must-have skill before publishing.")
+        return redirect("vacancies:vacancy_detail", pk=pk)
+
+    vacancy.status = Vacancy.Status.OPEN
+    vacancy.opened_at = timezone.now()  # used later for the time-to-hire report
+    vacancy.save()
+
+    notify(
+        vacancy.hiring_request.requested_by,
+        f"The vacancy '{vacancy.title}' is now open for applications.",
+    )
+    messages.success(request, "Vacancy published. Candidates can now apply.")
+    return redirect("vacancies:vacancy_detail", pk=pk)
+
+@role_required("HR")
+def toggle_skill_type(request, pk, req_pk):
+    """HR switches a skill between must-have and nice-to-have."""
+    vacancy = _editable_vacancy(request, pk)
+    if vacancy is None:
+        return redirect("vacancies:vacancy_detail", pk=pk)
+
+    requirement = get_object_or_404(Requirement, pk=req_pk, vacancy=vacancy)
+
+    if requirement.type == Requirement.Type.MUST:
+        requirement.type = Requirement.Type.NICE
+    else:
+        requirement.type = Requirement.Type.MUST
+    requirement.save()
+
+    messages.success(request, f"'{requirement.skill}' is now {requirement.get_type_display()}.")
     return redirect("vacancies:vacancy_detail", pk=pk)
