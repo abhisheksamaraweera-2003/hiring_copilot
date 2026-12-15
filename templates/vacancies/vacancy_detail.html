@@ -77,7 +77,7 @@
         {% endfor %}
     </ul>
 
-    {# Add a skill by hand, and publish - only while Draft #}
+    {# Add a skill by hand - only while Draft #}
     {% if vacancy.status == "DRAFT" %}
         <form method="post" action="{% url 'vacancies:add_skill' vacancy.pk %}" class="add-skill">
             {% csrf_token %}
@@ -85,20 +85,43 @@
             {{ skill_form.type }}
             <button type="submit" class="btn btn-light-outline">Add skill</button>
         </form>
+    {% endif %}
 
+    {# Rubric: how much each part of the match counts #}
+    <h2>Rubric (score weights)</h2>
+    {% if rubric %}
+        <dl class="details">
+            <dt>Must-have skills</dt><dd>{{ rubric.must_weight }}%</dd>
+            <dt>Nice-to-have skills</dt><dd>{{ rubric.nice_weight }}%</dd>
+            <dt>Relevant experience</dt><dd>{{ rubric.experience_weight }}%</dd>
+            <dt>Qualifications</dt><dd>{{ rubric.qualification_weight }}%</dd>
+        </dl>
+    {% else %}
+        <p class="subtitle">Not set yet. It must be set before publishing.</p>
+    {% endif %}
+    {% if vacancy.status == "DRAFT" %}
+        <a class="btn btn-light-outline btn-inline" href="{% url 'vacancies:edit_rubric' vacancy.pk %}">
+            {% if rubric %}Edit rubric{% else %}Set rubric{% endif %}
+        </a>
+    {% endif %}
+
+    {# Publish - only while Draft #}
+    {% if vacancy.status == "DRAFT" %}
         <form method="post" action="{% url 'vacancies:publish_vacancy' vacancy.pk %}">
             {% csrf_token %}
             <button type="submit" class="btn btn-success publish-btn"
-                    onclick="return confirm('Publish this vacancy? Skills can no longer be changed after publishing.');">
+                    onclick="return confirm('Publish this vacancy? Skills and the rubric can no longer be changed after publishing.');">
                 Publish vacancy
             </button>
         </form>
     {% else %}
         <div class="message message-info">
-            Published on {{ vacancy.opened_at|date:"d M Y, H:i" }}. Skills are locked because candidates may be applying.
+            Published on {{ vacancy.opened_at|date:"d M Y, H:i" }}. Skills and the rubric are locked because candidates may be applying.
         </div>
     {% endif %}
 
-    <p><a href="{% url 'vacancies:vacancy_list' %}">Back to vacancies</a></p>
 </div>
+{% endblock %}
+{% block back %}
+  <a class="back-link" href="{% url 'vacancies:vacancy_list' %}">← Back to vacancies</a>
 {% endblock %}

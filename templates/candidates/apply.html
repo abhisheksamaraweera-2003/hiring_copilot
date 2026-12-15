@@ -38,6 +38,8 @@
         <button type="submit" class="btn btn-primary">Submit application</button>
     </form>
 
-    <p><a href="{% url 'candidates:job_detail' job.pk %}">Back to the job</a></p>
 </div>
+{% endblock %}
+{% block back %}
+  <a class="back-link" href="{% url 'candidates:job_detail' job.pk %}">← Back to job</a>
 {% endblock %}

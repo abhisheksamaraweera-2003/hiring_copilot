@@ -52,4 +52,25 @@ def _read_docx(jd_file):
         for row in table.rows:
             lines.append(" | ".join(cell.text for cell in row.cells))
 
+    # CV templates often put skills or contact details in text boxes, which
+    # document.paragraphs skips. Word saves each text box twice (a modern version
+    # and an old "Fallback" copy), so we skip the copies inside <mc:Fallback>.
+    lines.extend(_text_box_lines(document))
+
     return "\n".join(lines)
+
+TEXT_BOX = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}txbxContent"
+PARAGRAPH = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}p"
+TEXT = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}t"
+FALLBACK = "{http://schemas.openxmlformats.org/markup-compatibility/2006}Fallback"
+
+
+def _text_box_lines(document):
+    """Return the text of every text box in a Word document, one line per paragraph."""
+    lines = []
+    for box in document.element.body.iter(TEXT_BOX):
+        if any(parent.tag == FALLBACK for parent in box.iterancestors()):
+            continue  # the old duplicate copy of a box we already read
+        for paragraph in box.iter(PARAGRAPH):
+            lines.append("".join(t.text or "" for t in paragraph.iter(TEXT)))
+    return lines

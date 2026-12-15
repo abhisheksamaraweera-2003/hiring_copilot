@@ -25,3 +25,6 @@
     <p><a href="{% url 'vacancies:my_requests' %}">Cancel</a></p>
 </div>
 {% endblock %}
+{% block back %}
+  <a class="back-link" href="{% url 'vacancies:my_requests' %}">← Back to my requests</a>
+{% endblock %}

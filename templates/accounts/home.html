@@ -10,7 +10,7 @@
         {% if user.role == "HR" %}
         <a class="card" href="{% url 'vacancies:review_list' %}">Review hiring requests</a>
         <a class="card" href="{% url 'vacancies:vacancy_list' %}">Manage vacancies</a>
-        <div class="card">Review AI matches and shortlist</div>
+        <a class="card" href="{% url 'candidates:screening_list' %}">Review AI matches and shortlist</a>
     {% elif user.role == "CANDIDATE" %}
         <a class="card" href="{% url 'candidates:job_list' %}">View open vacancies</a>
         <a class="card" href="{% url 'candidates:my_applications' %}">Track my applications</a>

@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Decision log{% endblock %}
+
+{% block content %}
+<h1>Decision log</h1>
+<p class="subtitle">Every shortlisting decision, and whether HR agreed with the AI's suggestion.</p>
+
+<div class="filters">
+  <a href="{% url 'candidates:decision_log' %}" class="{% if not only_overrides %}active{% endif %}">All decisions</a>
+  <a href="?show=overrides" class="{% if only_overrides %}active{% endif %}">Overrides only</a>
+</div>
+
+{% if decisions %}
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead><tr><th>When</th><th>Vacancy</th><th>Application</th><th>AI said</th><th>Decision</th><th>Agreed?</th><th>Reason</th><th>By</th></tr></thead>
+      <tbody>
+        {% for d in decisions %}
+          <tr>
+            <td>{{ d.decided_at|date:"d M Y, H:i" }}</td>
+            <td>{{ d.application.vacancy.title }}</td>
+            <td><a href="{% url 'candidates:application_detail' d.application.pk %}">{{ d.application.reference }}</a></td>
+            <td>{{ d.ai_level|title }} ({{ d.ai_score }}%)</td>
+            <td>{{ d.get_decision_display }}</td>
+            <td>{% if d.agrees_with_ai is None %}–{% elif d.agrees_with_ai %}✓{% else %}<strong>✗ Override</strong>{% endif %}</td>
+            <td>{{ d.reason|default:"–" }}</td>
+            <td>{{ d.decided_by.username }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <p>No decisions yet.</p>
+{% endif %}
+{% endblock %}
+
+{% block back %}
+  <a class="back-link" href="{% url 'candidates:screening_list' %}">← Back to screening</a>
+{% endblock %}

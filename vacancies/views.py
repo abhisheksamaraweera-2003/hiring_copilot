@@ -3,12 +3,11 @@ from django.shortcuts import get_object_or_404, redirect, render
 
 from accounts.decorators import role_required
 
-from .forms import HiringRequestForm, RequirementForm, VacancyForm
-from .models import HiringRequest, Vacancy
+from .forms import HiringRequestForm, RequirementForm, RubricForm, VacancyForm
+from .models import HiringRequest, Requirement, Rubric, Vacancy
 from accounts.notifications import notify, notify_role
 from .jd_reader import JDReadError, extract_text
 from .ai_service import extract_skills
-from .models import HiringRequest, Requirement, Vacancy
 from django.utils import timezone  # for the publish date and time
 
 
@@ -189,6 +188,7 @@ def vacancy_detail(request, pk):
             "jd_text": jd_text,
             "jd_error": jd_error,
             "skill_form": RequirementForm(),  # empty form for adding a skill
+            "rubric": Rubric.objects.filter(vacancy=vacancy).first(),  # None if not set yet
         },
     )
 
@@ -316,6 +316,11 @@ def publish_vacancy(request, pk):
         messages.error(request, "Add at least one must-have skill before publishing.")
         return redirect("vacancies:vacancy_detail", pk=pk)
 
+    # every candidate must be scored with the same rubric, so it has to exist before publishing
+    if not Rubric.objects.filter(vacancy=vacancy).exists():
+        messages.error(request, "Set the rubric (score weights) before publishing.")
+        return redirect("vacancies:vacancy_detail", pk=pk)
+
     vacancy.status = Vacancy.Status.OPEN
     vacancy.opened_at = timezone.now()  # used later for the time-to-hire report
     vacancy.save()
@@ -344,3 +349,28 @@ def toggle_skill_type(request, pk, req_pk):
 
     messages.success(request, f"'{requirement.skill}' is now {requirement.get_type_display()}.")
     return redirect("vacancies:vacancy_detail", pk=pk)
+
+
+@role_required("HR")
+def edit_rubric(request, pk):
+    """HR sets how much each part of the match counts. Only while the vacancy is a draft."""
+    vacancy = get_object_or_404(Vacancy, pk=pk)
+    if vacancy.status != Vacancy.Status.DRAFT:
+        messages.error(request, "The rubric is locked after publishing, so every candidate is scored the same way.")
+        return redirect("vacancies:vacancy_detail", pk=pk)
+
+    # the saved rubric, or a new one with the default weights
+    rubric = Rubric.objects.filter(vacancy=vacancy).first() or Rubric(vacancy=vacancy)
+
+    if request.method == "POST":
+        form = RubricForm(request.POST, instance=rubric)
+        if form.is_valid():
+            rubric = form.save(commit=False)
+            rubric.updated_by = request.user
+            rubric.save()
+            messages.success(request, "Rubric saved.")
+            return redirect("vacancies:vacancy_detail", pk=pk)
+    else:
+        form = RubricForm(instance=rubric)
+
+    return render(request, "vacancies/rubric_form.html", {"vacancy": vacancy, "form": form})

@@ -56,6 +56,8 @@
         {% endif %}
     </div>
 
-    <p><a href="{% url 'candidates:job_list' %}">Back to all jobs</a></p>
 </div>
+{% endblock %}
+{% block back %}
+  <a class="back-link" href="{% url 'candidates:job_list' %}">← Back to all jobs</a>
 {% endblock %}

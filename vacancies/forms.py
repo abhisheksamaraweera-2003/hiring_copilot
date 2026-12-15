@@ -1,7 +1,7 @@
 from django import forms
 
 from .jd_reader import JDReadError, extract_text
-from .models import HiringRequest, Requirement, Vacancy
+from .models import HiringRequest, Requirement, Rubric, Vacancy
 
 class HiringRequestForm(forms.ModelForm):
     class Meta:
@@ -51,3 +51,28 @@ class RequirementForm(forms.ModelForm):
         model = Requirement
         fields = ["skill", "type"]  # source is set to "HR" in the view, not chosen by the user
         labels = {"skill": "New skill", "type": "Type"}
+
+
+class RubricForm(forms.ModelForm):
+    """HR sets how much each part of the CV match counts (US19)."""
+
+    class Meta:
+        model = Rubric
+        fields = ["must_weight", "nice_weight", "experience_weight", "qualification_weight"]
+        labels = {
+            "must_weight": "Must-have skills",
+            "nice_weight": "Nice-to-have skills",
+            "experience_weight": "Relevant experience",
+            "qualification_weight": "Qualifications and certificates",
+        }
+
+    def clean(self):
+        """Check all four fields together: they must add up to exactly 100."""
+        cleaned = super().clean()
+        weights = [cleaned.get(field) for field in self.Meta.fields]
+        if None in weights:
+            return cleaned  # a field is empty or invalid and already has its own error
+        total = sum(weights)
+        if total != 100:
+            raise forms.ValidationError(f"The weights add up to {total}%. They must total exactly 100%.")
+        return cleaned

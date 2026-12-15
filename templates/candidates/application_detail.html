@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+{% block title %}{{ app.reference }}{% endblock %}
+
+{% block content %}
+<div class="form-card wide-card">
+  <h1>{{ app.reference }}</h1>
+  <p class="subtitle">{{ app.vacancy.title }}</p>
+
+  <dl class="details">
+    <dt>Applied</dt><dd>{{ app.created_at|date:"d M Y, H:i" }}</dd>
+    <dt>Stage</dt><dd>{{ app.get_stage_display }}</dd>
+  </dl>
+
+  {% if app.identity_revealed %}
+    <div class="message message-success">
+      <strong>Shortlisted: candidate details</strong><br>
+      {{ app.candidate.get_full_name|default:app.candidate.username }} · {{ app.candidate.email }}<br>
+      <a href="{% url 'candidates:original_cv' app.pk %}" target="_blank">View original CV</a>
+    </div>
+  {% endif %}
+
+  {% if app.flagged %}
+    <div class="message message-error">
+      <strong>⚠ This CV was flagged.</strong> Any hidden text was removed before screening.<br>
+      {{ app.flag_reasons|linebreaksbr }}
+    </div>
+
+    {% if app.flag_reviewed_at %}
+      <p class="comment">✓ Checked by {{ app.flag_reviewed_by.username }} on {{ app.flag_reviewed_at|date:"d M Y, H:i" }}. Included in AI matching.</p>
+    {% else %}
+      <p class="comment">This CV is held back from AI matching until HR reads the anonymised text below. It is never rejected automatically.</p>
+      <form method="post" action="{% url 'candidates:review_flag' app.pk %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-warning"
+                onclick="return confirm('Have you read the anonymised CV? It will then be included in AI matching.');">
+          I've checked this CV – allow AI matching
+        </button>
+      </form>
+    {% endif %}
+  {% endif %}
+
+  <h2>Match result</h2>
+  {% if app.matched_at %}
+    <p>
+      <span class="badge badge-{{ app.match_level|lower }}">{{ app.get_match_level_display }}</span>
+      <strong>{{ app.match_score }}%</strong>
+      <span class="comment">
+        {% if app.match_method == "ai" %}Judged by AI, checked and scored by the system{% else %}Keyword check (AI was unavailable){% endif %}
+      </span>
+    </p>
+    <p>{{ app.match_summary }}</p>
+
+    {# how the score was built from HR's rubric #}
+    <dl class="details">
+      {% for part, info in app.match_breakdown.items %}
+        <dt>{% if part == "must" %}Must-have skills{% elif part == "nice" %}Nice-to-have{% elif part == "experience" %}Experience{% else %}Qualifications{% endif %}</dt>
+        <dd>{{ info.percent }}% <span class="comment">(weight {{ info.weight }}%)</span></dd>
+      {% endfor %}
+    </dl>
+
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>Item</th><th>Type</th><th>Result</th><th>Evidence from the CV</th></tr></thead>
+        <tbody>
+          {% for row in app.match_details %}
+            <tr>
+              <td>{{ row.label }}</td>
+              <td>
+                {% if row.kind == "MUST" %}<span class="badge badge-must">Must</span>
+                {% elif row.kind == "NICE" %}<span class="badge badge-nice">Nice</span>
+                {% else %}<span class="badge badge-draft">{% if row.kind == "EXPERIENCE" %}Experience{% else %}Qualifications{% endif %}</span>{% endif %}
+              </td>
+              <td>{% if row.result == "met" %}✓ Met{% elif row.result == "partial" %}~ Partial{% else %}✗ Missing{% endif %}</td>
+              <td>
+                {% if row.evidence %}"{{ row.evidence }}"
+                  {% if not row.verified %}<div class="comment">⚠ Quote not found in the CV, so it wasn't fully counted.</div>{% endif %}
+                {% else %}–{% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p class="comment">Each part scores met = 1, partial = ½, missing = 0, then HR's rubric weights are applied.
+      Strong = 75%+ with no must-have missing, Partial = 45%+, otherwise Low.
+      The AI only ranks and explains. HR makes the decision.</p>
+  {% elif app.flagged and not app.flag_reviewed_at %}
+    <p class="comment">Held back from matching until HR checks this flagged CV.</p>
+  {% else %}
+    <p class="comment">Not matched yet. Go back and click <strong>2. Run AI matching</strong>.</p>
+  {% endif %}
+
+  <h2>Shortlisting decision</h2>
+  {% if form %}
+    <p>
+      AI suggestion:
+      {% if form.ai_suggestion == "SHORTLIST" %}<strong>Shortlist</strong> (Strong match)
+      {% elif form.ai_suggestion == "REJECT" %}<strong>Do not shortlist</strong> (Low match)
+      {% else %}<strong>No suggestion</strong> (Partial match). Your call{% endif %}
+    </p>
+    <form method="post">
+      {% csrf_token %}
+      {% for choice in form.decision %}
+        <label class="checkbox">{{ choice.tag }} {{ choice.choice_label }}</label>
+      {% endfor %}
+      {% for error in form.decision.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+
+      <label for="{{ form.reason.id_for_label }}">Reason (required if you go against the AI)</label>
+      {{ form.reason }}
+      {% for error in form.reason.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+
+      <button type="submit" class="btn btn-primary">Save decision</button>
+    </form>
+  {% elif not app.matched_at %}
+    <p class="comment">Run AI matching first. Decisions are made on matched CVs.</p>
+  {% else %}
+    <p class="comment">This application has moved past shortlisting.</p>
+  {% endif %}
+
+  {% if decisions %}
+    <h3>Decision log</h3>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>When</th><th>By</th><th>AI said</th><th>Decision</th><th>Agreed with AI?</th><th>Reason</th></tr></thead>
+        <tbody>
+          {% for d in decisions %}
+            <tr>
+              <td>{{ d.decided_at|date:"d M Y, H:i" }}</td>
+              <td>{{ d.decided_by.username }}</td>
+              <td>{{ d.ai_level|title }} ({{ d.ai_score }}%)</td>
+              <td>{{ d.get_decision_display }}</td>
+              <td>{% if d.agrees_with_ai is None %}–{% elif d.agrees_with_ai %}✓ Agreed{% else %}<strong>✗ Override</strong>{% endif %}</td>
+              <td>{{ d.reason|default:"–" }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% endif %}
+
+  <h2>Anonymised CV</h2>
+  {% if app.cv_error %}
+    <div class="message message-error">{{ app.cv_error }}</div>
+  {% elif app.processed_at %}
+    <p class="comment">Name, contact details, gender, date of birth, photo and university have been removed.</p>
+        {% for title, text in sections %}
+      <h3>{{ title }}</h3>
+      <div class="jd-preview"><pre>{{ text }}</pre></div>
+    {% empty %}
+      <div class="jd-preview"><pre>{{ app.anonymised_cv }}</pre></div>
+    {% endfor %}
+  {% else %}
+    <p class="comment">This CV hasn't been prepared yet. Go back and click <strong>Prepare CVs</strong>.</p>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block back %}
+  <a class="back-link" href="{% url 'candidates:vacancy_applications' app.vacancy.pk %}">← Back to applications</a>
+{% endblock %}

@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Applications – {{ vacancy.title }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Applications: {{ vacancy.title }}</h1>
+    <p class="subtitle">Candidates are shown by reference only, so screening stays anonymous. Best matches first.</p>
+  </div>
+  {% if applications %}
+    <div class="actions">
+      <form method="post" action="{% url 'candidates:prepare_cvs' vacancy.pk %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-light-outline">1. Prepare CVs</button>
+      </form>
+      <form method="post" action="{% url 'candidates:run_matching' vacancy.pk %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-primary btn-inline">2. Run AI matching</button>
+      </form>
+    </div>
+  {% endif %}
+</div>
+
+{% if applications %}
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr><th>Reference</th><th>Applied</th><th>Stage</th><th>CV</th><th>Match</th></tr>
+      </thead>
+      <tbody>
+        {% for app in applications %}
+          <tr>
+            <td><a href="{% url 'candidates:application_detail' app.pk %}"><strong>{{ app.reference }}</strong></a></td>
+            <td>{{ app.created_at|date:"d M Y, H:i" }}</td>
+            <td>
+              {% if app.outcome %}<span class="badge badge-rejected">{{ app.get_outcome_display }}</span>
+              {% else %}<span class="status-badge">{{ app.get_stage_display }}</span>{% endif %}
+            </td>
+            <td>
+              {% if app.cv_error %}<span class="badge badge-rejected">Can't read</span>
+              {% elif app.processed_at %}<span class="badge badge-open">Ready</span>
+              {% else %}<span class="badge badge-draft">Not prepared</span>{% endif %}
+              {% if app.processed_at and app.flagged %}
+                {% if app.flag_reviewed_at %}<span class="badge badge-pending">⚠ Flagged · checked</span>
+                {% else %}<span class="badge badge-rejected">⚠ Needs HR review</span>{% endif %}
+              {% endif %}
+            </td>
+            <td>
+              {% if app.matched_at %}
+                <span class="badge badge-{{ app.match_level|lower }}">{{ app.get_match_level_display }}</span>
+                <span class="comment">{{ app.match_score }}%</span>
+              {% else %}–{% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <p>No applications yet.</p>
+{% endif %}
+{% endblock %}
+
+{% block back %}
+  <a class="back-link" href="{% url 'candidates:screening_list' %}">← Back to screening</a>
+{% endblock %}

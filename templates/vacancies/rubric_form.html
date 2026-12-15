@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Rubric – {{ vacancy.title }}{% endblock %}
+
+{% block content %}
+<div class="form-card">
+  <h1>Rubric</h1>
+  <p class="subtitle">{{ vacancy.title }}: how much each part counts in the CV match score. The weights must total 100%.</p>
+
+  {% if form.non_field_errors %}
+    <div class="error">{{ form.non_field_errors|join:" " }}</div>
+  {% endif %}
+
+  <form method="post">
+    {% csrf_token %}
+    {% for field in form %}
+      <label for="{{ field.id_for_label }}">{{ field.label }} (%)</label>
+      {{ field }}
+      {% for error in field.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+    {% endfor %}
+
+    <p class="comment">Total: <strong id="rubric-total">–</strong>%</p>
+    <button type="submit" class="btn btn-primary">Save rubric</button>
+  </form>
+</div>
+
+<script>
+  // Live total, so HR can see when it reaches 100% before saving (the server still checks it)
+  const inputs = document.querySelectorAll("form input[type=number]");
+  function updateTotal() {
+    let total = 0;
+    inputs.forEach(input => total += Number(input.value) || 0);
+    const box = document.getElementById("rubric-total");
+    box.textContent = total;
+    box.style.color = total === 100 ? "var(--success)" : "var(--danger)";
+  }
+  inputs.forEach(input => input.addEventListener("input", updateTotal));
+  updateTotal();
+</script>
+{% endblock %}
+
+{% block back %}
+  <a class="back-link" href="{% url 'vacancies:vacancy_detail' vacancy.pk %}">← Back to vacancy</a>
+{% endblock %}

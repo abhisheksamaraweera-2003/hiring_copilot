@@ -1,6 +1,6 @@
 from django.conf import settings
 from django.db import models
-from django.core.validators import FileExtensionValidator
+from django.core.validators import FileExtensionValidator, MaxValueValidator
 
 
 class HiringRequest(models.Model):
@@ -104,3 +104,21 @@ class Requirement(models.Model):
 
     def __str__(self):
         return self.skill
+
+
+class Rubric(models.Model):
+    """How much each part of the CV match counts for one vacancy. Set by HR; must total 100%."""
+
+    vacancy = models.OneToOneField(Vacancy, on_delete=models.CASCADE, related_name="rubric")
+    must_weight = models.PositiveSmallIntegerField(default=50, validators=[MaxValueValidator(100)])
+    nice_weight = models.PositiveSmallIntegerField(default=20, validators=[MaxValueValidator(100)])
+    experience_weight = models.PositiveSmallIntegerField(default=20, validators=[MaxValueValidator(100)])
+    qualification_weight = models.PositiveSmallIntegerField(default=10, validators=[MaxValueValidator(100)])
+    updated_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def total(self):
+        return self.must_weight + self.nice_weight + self.experience_weight + self.qualification_weight
+
+    def __str__(self):
+        return f"Rubric for {self.vacancy.title}"

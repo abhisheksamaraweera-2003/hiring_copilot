@@ -1,375 +1,212 @@
 /* =========================================================
    Hiring Copilot – main stylesheet
-   1. Colours and base          6. Tables and badges
-   2. Header bar                7. Detail pages and skills
-   3. Layout and text           8. Notifications
-   4. Buttons                   9. Phones (responsive)
-   5. Cards, forms and messages
+   1. Colours and base        7. Detail pages and skills
+   2. Header bar              8. Notifications
+   3. Layout and text         9. Candidate portal
+   4. Buttons                10. My applications (stepper)
+   5. Cards, forms, messages 11. Back link
+   6. Tables and badges      12. Phones (responsive)
    ========================================================= */
 
 /* ---------- 1. Colours and base ---------- */
 :root {
-    --primary: #4f46e5;
-    --primary-dark: #3730a3;
-    --danger: #dc2626;
-    --success: #16a34a;
-    --warning: #d97706;
-    --text: #1f2937;
-    --muted: #6b7280;
-    --bg: #f3f4f6;
-    --card: #ffffff;
-    --border: #e5e7eb;
+    --primary: #4f46e5;  --primary-dark: #3730a3;
+    --danger: #dc2626;   --success: #16a34a;  --warning: #d97706;
+    --text: #1f2937;     --muted: #6b7280;    --light-text: #9ca3af;
+    --bg: #f3f4f6;       --card: #ffffff;     --border: #e5e7eb;  --soft: #f9fafb;
 }
-
 * { box-sizing: border-box; }
-
-body {
-    margin: 0;
-    font-family: "Segoe UI", Arial, sans-serif;
-    background: var(--bg);
-    color: var(--text);
-}
+body { margin: 0; font-family: "Segoe UI", Arial, sans-serif; background: var(--bg); color: var(--text); }
 
 /* ---------- 2. Header bar ---------- */
-.topbar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 12px 24px;
-    background: var(--primary);
-    color: white;
-}
-
-.topbar a { color: white; text-decoration: none; }  /* every header link is white */
-.topbar a.btn-light { color: var(--primary); }  /* button-style links in the header keep purple text */
+.topbar { display: flex; justify-content: space-between; align-items: center;
+          padding: 12px 24px; background: var(--primary); color: white; }
+.topbar a { color: white; text-decoration: none; }        /* every header link is white */
+.topbar a.btn-light { color: var(--primary); }            /* except button-style links */
 .brand { font-size: 20px; font-weight: bold; }
-
 .user-area { display: flex; align-items: center; gap: 12px; }
 .user-area form { margin: 0; }
-
 .nav-link { font-size: 14px; padding: 6px 10px; border-radius: 6px; }
 .nav-link:hover { background: rgba(255, 255, 255, 0.15); }
-
-.role-badge {
-    background: rgba(255, 255, 255, 0.2);
-    padding: 4px 10px;
-    border-radius: 999px;
-    font-size: 13px;
-}
-
-.notif-count {
-    background: var(--danger);
-    color: white;
-    border-radius: 999px;
-    padding: 1px 7px;
-    font-size: 12px;
-    margin-left: 4px;
-}
+.role-badge { background: rgba(255, 255, 255, 0.2); padding: 4px 10px; border-radius: 999px; font-size: 13px; }
+.notif-count { background: var(--danger); color: white; border-radius: 999px;
+               padding: 1px 7px; font-size: 12px; margin-left: 4px; }
 
 /* ---------- 3. Layout and text ---------- */
 .container { max-width: 1200px; margin: 32px auto; padding: 0 16px; }
 h2 { margin-top: 32px; font-size: 18px; }
 .subtitle { color: var(--muted); margin-top: -8px; }
 .comment { margin-top: 6px; font-size: 13px; color: var(--muted); }
-
-.page-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-}
+.page-header { display: flex; justify-content: space-between; align-items: center; }
 
 /* ---------- 4. Buttons ---------- */
-.btn {
-    border: none;
-    border-radius: 6px;
-    padding: 10px 16px;
-    font-size: 14px;
-    cursor: pointer;
-}
-
-a.btn { display: block; text-align: center; text-decoration: none; }  /* links styled as buttons */
+.btn { border: none; border-radius: 6px; padding: 10px 16px; font-size: 14px; cursor: pointer; }
+a.btn { display: block; text-align: center; text-decoration: none; }   /* links styled as buttons */
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
 .btn-primary { background: var(--primary); color: white; width: 100%; margin-top: 16px; }
 .btn-primary:hover { background: var(--primary-dark); }
 .btn-inline { display: inline-block; width: auto; margin-top: 0; }
-
 .btn-light { background: white; color: var(--primary); }
 .btn-light-outline { background: white; color: var(--primary); border: 1px solid var(--primary); white-space: nowrap; }
-
 .btn-success { background: var(--success); color: white; }
 .btn-warning { background: var(--warning); color: white; }
-.btn-danger { background: var(--danger); color: white; }
+.btn-danger  { background: var(--danger);  color: white; }
 
-.actions { display: flex; gap: 10px; margin-top: 16px; }  /* row of decision buttons */
+.actions { display: flex; gap: 10px; margin-top: 16px; }              /* row of decision buttons */
 .publish-btn { width: 100%; margin-top: 20px; padding: 12px; font-size: 15px; }
 
 /* small buttons next to each skill */
-.btn-small {
-    border: 1px solid var(--border);
-    background: white;
-    border-radius: 6px;
-    padding: 4px 8px;
-    font-size: 12px;
-    cursor: pointer;
-    white-space: nowrap;
-}
+.btn-small { border: 1px solid var(--border); background: white; border-radius: 6px;
+             padding: 4px 8px; font-size: 12px; cursor: pointer; white-space: nowrap; }
 .btn-small:hover { border-color: var(--primary); color: var(--primary); }
 .btn-small-danger:hover { border-color: var(--danger); color: var(--danger); }
 
 /* ---------- 5. Cards, forms and messages ---------- */
-/* dashboard cards */
-.card-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-    gap: 16px;
-    margin-top: 24px;
-}
-
-.card {
-    background: var(--card);
-    padding: 24px;
-    border-radius: 10px;
-    border: 1px solid var(--border);
-    font-weight: 600;
-}
+.card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; margin-top: 24px; }
+.card { background: var(--card); padding: 24px; border-radius: 10px; border: 1px solid var(--border); font-weight: 600; }
 a.card { color: var(--text); text-decoration: none; }
 a.card:hover { border-color: var(--primary); color: var(--primary); }
 
-/* white boxes for forms and detail pages */
-.login-card,
-.form-card {
-    background: var(--card);
-    border-radius: 12px;
-    margin: 0 auto;
-}
-
+/* white boxes for log-in, forms and detail pages */
+.login-card, .form-card { background: var(--card); border-radius: 12px; margin: 0 auto; }
 .login-card { max-width: 380px; margin-top: 80px; padding: 32px; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08); }
 .login-card h1 { margin-top: 0; color: var(--primary); }
 .form-card { max-width: 560px; padding: 28px; border: 1px solid var(--border); }
 .form-card.wide-card { max-width: 1000px; }
 
-/* labels and inputs inside both kinds of card */
-.login-card label,
-.form-card label {
-    display: block;
-    margin: 14px 0 6px;
-    font-weight: 600;
-}
-
-.login-card input,
-.form-card input,
-.form-card select,
-.form-card textarea {
-    width: 100%;
-    padding: 10px;
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    font-size: 14px;
-    font-family: inherit;
-}
-
+.login-card label, .form-card label { display: block; margin: 14px 0 6px; font-weight: 600; }
+.login-card input, .form-card input, .form-card select, .form-card textarea {
+    width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 14px; font-family: inherit; }
 .login-card input:focus { outline: 2px solid var(--primary); border-color: transparent; }
 
 /* checkbox: tick box sits next to its label */
 .form-card label.checkbox { display: flex; align-items: center; gap: 8px; font-weight: normal; margin-top: 16px; }
 .form-card label.checkbox input { width: auto; }
-
 .field-error { color: var(--danger); font-size: 13px; margin: 4px 0 0; }
 
 /* messages: success, error, info, warning */
-.message,
-.error {
-    padding: 12px 16px;
-    border-radius: 6px;
-    margin-bottom: 16px;
-}
+.message, .error { padding: 12px 16px; border-radius: 6px; margin-bottom: 16px; }
 .message-success { background: #dcfce7; color: #166534; }
-.message-error,
-.error { background: #fee2e2; color: #991b1b; }
+.message-error, .error { background: #fee2e2; color: #991b1b; }
 .message-info { background: #e0e7ff; color: #3730a3; }
 .message-warning { background: #fef3c7; color: #92400e; }
 
 /* ---------- 6. Tables and badges ---------- */
-.table {
-    width: 100%;
-    border-collapse: collapse;
-    background: var(--card);
-    border-radius: 10px;
-    overflow: hidden;
-    margin-top: 16px;
-}
-
-.table th,
-.table td {
-    padding: 12px 14px;
-    text-align: left;
-    border-bottom: 1px solid var(--border);
-    vertical-align: top;
-}
-
-.table th { background: #f9fafb; font-size: 13px; color: var(--muted); }
+/* .table and .data-table look the same (older pages use .table, HR screening uses .data-table) */
+.table, .data-table { width: 100%; border-collapse: collapse; background: var(--card);
+                      border: 1px solid var(--border); border-radius: 10px; overflow: hidden; margin-top: 16px; }
+.table th, .table td,
+.data-table th, .data-table td { padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: top; }
+.table th, .data-table th { background: var(--soft); font-size: 13px; color: var(--muted); }
+.table tr:last-child td, .data-table tr:last-child td { border-bottom: none; }
+.table-wrap { overflow-x: auto; }                                     /* scroll sideways on small screens */
 
 /* status filter links above tables */
 .filters { display: flex; gap: 8px; margin-top: 12px; }
-.filters a {
-    padding: 6px 14px;
-    border-radius: 999px;
-    border: 1px solid var(--border);
-    background: var(--card);
-    color: var(--text);
-    text-decoration: none;
-    font-size: 14px;
-}
+.filters a { padding: 6px 14px; border-radius: 999px; border: 1px solid var(--border);
+             background: var(--card); color: var(--text); text-decoration: none; font-size: 14px; }
 .filters a.active { background: var(--primary); border-color: var(--primary); color: white; }
 
 /* coloured status labels */
-.badge {
-    padding: 3px 10px;
-    border-radius: 999px;
-    font-size: 12px;
-    font-weight: 600;
-    white-space: nowrap;
-}
-
+.badge, .status-badge { padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.status-badge { background: #eef2ff; color: var(--primary); }
 .badge-pending { background: #fef3c7; color: #92400e; }
-.badge-draft { background: #f3f4f6; color: #374151; }
-.badge-approved,
-.badge-open { background: #dcfce7; color: #166534; }
-.badge-rejected,
-.badge-must { background: #fee2e2; color: #991b1b; }
-.badge-changes,
-.badge-nice { background: #e0e7ff; color: #3730a3; }
-.badge-closed { background: #e5e7eb; color: #4b5563; }
+.badge-draft   { background: #f3f4f6; color: #374151; }
+.badge-approved, .badge-open { background: #dcfce7; color: #166534; }
+.badge-rejected, .badge-must { background: #fee2e2; color: #991b1b; }
+.badge-changes,  .badge-nice { background: #e0e7ff; color: #3730a3; }
+.badge-closed  { background: #e5e7eb; color: #4b5563; }
+.badge-strong  { background: #dcfce7; color: #166534; }   /* green  */
+.badge-partial { background: #fef3c7; color: #92400e; }   /* yellow */
+.badge-low     { background: #fee2e2; color: #991b1b; }   /* red    */
 
 /* ---------- 7. Detail pages and skills ---------- */
-/* label | value pairs */
-.details {
-    display: grid;
-    grid-template-columns: 140px 1fr;
-    gap: 8px 16px;
-    margin: 20px 0;
-}
+.details { display: grid; grid-template-columns: 140px 1fr; gap: 8px 16px; margin: 20px 0; }  /* label | value */
 .details dt { font-weight: 600; color: var(--muted); }
 .details dd { margin: 0; }
 
 /* extracted JD text */
 .jd-preview { margin: 16px 0; }
 .jd-preview summary { cursor: pointer; color: var(--primary); font-weight: 600; }
-.jd-preview pre {
-    white-space: pre-wrap;  /* wrap long lines */
-    background: #f9fafb;
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    padding: 12px;
-    max-height: 300px;      /* long JDs scroll inside the box */
-    overflow-y: auto;
-    font-size: 13px;
-}
+.jd-preview pre { white-space: pre-wrap; background: var(--soft); border: 1px solid var(--border); border-radius: 6px;
+                  padding: 12px; max-height: 300px; overflow-y: auto; font-size: 13px; }   /* long JDs scroll inside */
 
 /* skill rows: name | type badge | source | buttons */
 .skill-list { list-style: none; padding: 0; }
-.skill-list li {
-    display: grid;
-    grid-template-columns: 1fr 120px 210px auto;
-    align-items: center;
-    gap: 12px;
-    padding: 10px 0;
-    border-bottom: 1px solid var(--border);
-}
+.skill-list li { display: grid; grid-template-columns: 1fr 120px 210px auto; align-items: center;
+                 gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); }
 .skill-list li .badge { justify-self: start; }
 .skill-list li .comment { margin-top: 0; }
 .skill-list li form { margin: 0; }
 .skill-actions { display: flex; gap: 6px; justify-content: flex-end; }
 
-/* add-skill row */
 .add-skill { display: flex; gap: 8px; margin-top: 16px; }
 .add-skill input { flex: 1; }
-.add-skill input,
-.add-skill select { width: auto; }
+.add-skill input, .add-skill select { width: auto; }
 
 /* ---------- 8. Notifications ---------- */
 .notif-list { list-style: none; padding: 0; margin-top: 16px; }
-.notif-list li {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 14px 16px;
-    margin-bottom: 10px;
-}
+.notif-list li { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; margin-bottom: 10px; }
 .notif-list li.unread { border-left: 4px solid var(--primary); font-weight: 600; }
 
-/* ---------- Candidate portal ---------- */
+/* ---------- 9. Candidate portal ---------- */
 .job-card h3 { margin: 0 0 8px; font-size: 18px; }
 .job-meta { margin: 4px 0; font-weight: normal; color: var(--muted); font-size: 14px; }
-
-/* skills shown as a row of badges that wrap onto new lines */
-.tag-list { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.tag-list { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }   /* skill badges wrap */
 .tag-list li.badge { font-size: 13px; padding: 5px 12px; }
-
 .apply-box { margin: 28px 0 8px; padding-top: 20px; border-top: 1px solid var(--border); }
-.btn:disabled { opacity: 0.5; cursor: not-allowed; }  /* greyed-out disabled buttons */
 
-/* the AI-use and data retention notice */
-.notice {
-    background: #f5f3ff;
-    border: 1px solid #ddd6fe;
-    border-radius: 8px;
-    padding: 4px 20px 12px;
-    margin: 20px 0;
-}
+/* AI-use and data retention notice */
+.notice { background: #f5f3ff; border: 1px solid #ddd6fe; border-radius: 8px; padding: 4px 20px 12px; margin: 20px 0; }
 .notice h2 { margin-top: 12px; }
 .notice li { margin-bottom: 8px; line-height: 1.5; }
 
-/* ---- My applications: card + stepper ---- */
-.app-card { background: #fff; border: 1px solid #e5e7eb; border-radius: 10px;
-            padding: 20px; margin-bottom: 16px; }
+/* ---------- 10. My applications (card + stepper) ---------- */
+.app-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 20px; margin-bottom: 16px; }
 .app-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
-.app-head h2 { margin: 0 0 4px; font-size: 1.15rem; }
-.status-badge { background: #eef2ff; color: var(--primary); font-size: 0.8rem; font-weight: 600;
-                padding: 4px 10px; border-radius: 999px; white-space: nowrap; }
+.app-head h2 { margin: 0 0 4px; font-size: 18px; }
 
 .stepper { display: flex; list-style: none; padding: 0; margin: 20px 0 0; }
-.step { flex: 1; position: relative; text-align: center; font-size: 0.8rem; color: #9ca3af; }
-/* grey line joining this circle to the previous one */
-.step::before { content: ""; position: absolute; top: 14px; left: -50%; width: 100%;
-                height: 2px; background: #e5e7eb; }
+.step { flex: 1; position: relative; text-align: center; font-size: 13px; color: var(--light-text); }
+.step::before { content: ""; position: absolute; top: 14px; left: -50%; width: 100%; height: 2px; background: var(--border); } /* line to previous circle */
 .step:first-child::before { display: none; }
-.step .dot { position: relative; z-index: 1; display: inline-flex; align-items: center;
-             justify-content: center; width: 28px; height: 28px; border-radius: 50%;
-             background: #fff; border: 2px solid #e5e7eb; font-weight: 600; margin-bottom: 6px; }
+.step .dot { position: relative; z-index: 1; display: inline-flex; align-items: center; justify-content: center;
+             width: 28px; height: 28px; margin-bottom: 6px; border-radius: 50%;
+             background: var(--card); border: 2px solid var(--border); font-weight: 600; }
 .step-label { display: block; }
 
-/* reached steps */
-.step.done, .step.current { color: #1f2937; }
+/* steps already reached */
+.step.done, .step.current { color: var(--text); }
 .step.done::before, .step.current::before { background: var(--primary); }
-.step.done .dot { background: var(--primary); border-color: var(--primary); color: #fff; }
+.step.done .dot { background: var(--primary); border-color: var(--primary); color: white; }
 .step.current .dot { border-color: var(--primary); color: var(--primary); }
 .step.current .step-label { font-weight: 600; }
 
-/* phones: steps go top to bottom */
-@media (max-width: 700px) {
-  .stepper { flex-direction: column; gap: 10px; }
-  .step { display: flex; align-items: center; gap: 10px; text-align: left; }
-  .step::before { display: none; }
-  .step .dot { margin-bottom: 0; }
-}
+/* ---------- 11. Back link (same on every page, under the content) ---------- */
+.page-back { margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--border); }
+.page-back:empty { display: none; }                                  /* no back link: hide the line */
+.back-link { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; background: var(--card);
+             border: 1px solid #d1d5db; border-radius: 8px; color: #374151; font-size: 14px; font-weight: 500; text-decoration: none; }
+.back-link:hover { border-color: var(--primary); color: var(--primary); }
 
-/* ---------- 9. Phones and small screens (700px wide or less) ---------- */
+/* ---------- 12. Phones and small screens (700px wide or less) ---------- */
 @media (max-width: 700px) {
-    .topbar,
-    .user-area { flex-wrap: wrap; gap: 8px; }
+    .topbar, .user-area { flex-wrap: wrap; gap: 8px; }
 
-    .details { grid-template-columns: 1fr; gap: 2px; }  /* label above value */
+    .details { grid-template-columns: 1fr; gap: 2px; }              /* label above value */
     .details dd { margin-bottom: 10px; }
 
-    .skill-list li { grid-template-columns: 1fr auto; }  /* name + badge on top */
-    .skill-list li .comment,
-    .skill-actions { grid-column: 1 / -1; justify-content: flex-start; }
+    .skill-list li { grid-template-columns: 1fr auto; }              /* name + badge on top */
+    .skill-list li .comment, .skill-actions { grid-column: 1 / -1; justify-content: flex-start; }
 
     .add-skill { flex-direction: column; }
-    .add-skill input,
-    .add-skill select { width: 100%; }
+    .add-skill input, .add-skill select { width: 100%; }
 
-    .table { display: block; overflow-x: auto; }  /* tables scroll sideways */
+    .table { display: block; overflow-x: auto; }                     /* tables scroll sideways */
+
+    .stepper { flex-direction: column; gap: 10px; }                  /* steps go top to bottom */
+    .step { display: flex; align-items: center; gap: 10px; text-align: left; }
+    .step::before { display: none; }
+    .step .dot { margin-bottom: 0; }
 }
-

@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Screening{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Screening</h1>
+    <p class="subtitle">Open vacancies and their applications. Pick one to review.</p>
+  </div>
+  <a class="btn btn-light-outline btn-inline" href="{% url 'candidates:decision_log' %}">Decision log</a>
+</div>
+
+{% if vacancies %}
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr><th>Vacancy</th><th>Opened</th><th>Applications</th><th>New</th><th></th></tr>
+      </thead>
+      <tbody>
+        {% for vacancy in vacancies %}
+          <tr>
+            <td><strong>{{ vacancy.title }}</strong></td>
+            <td>{{ vacancy.opened_at|date:"d M Y" }}</td>
+            <td>{{ vacancy.total }}</td>
+            <td>{% if vacancy.new %}<span class="status-badge">{{ vacancy.new }} new</span>{% else %}–{% endif %}</td>
+            <td><a class="btn" href="{% url 'candidates:vacancy_applications' vacancy.pk %}">Screen</a></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <p>There are no open vacancies right now.</p>
+{% endif %}
+{% endblock %}
