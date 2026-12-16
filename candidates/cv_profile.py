@@ -15,13 +15,15 @@ SECTIONS = {
     "education": ("education", "academic qualifications", "academic background", "qualifications"),
     "projects": ("projects", "personal projects", "academic projects"),
     "certifications": ("certifications", "certificates", "courses", "training", "licenses"),
+    "languages": ("languages", "language"),
+    "other": ("contact", "contact details", "personal details", "interests", "interest", "hobbies", "references"),
 }
 # bullet symbols at the start of a line, and invisible control characters some PDFs contain
 BULLETS = re.compile(r"^[\s•▪◦·*\-–]+|[\x00-\x08\x0b-\x1f\x7f]")
 
 TITLES = {
     "summary": "Summary", "skills": "Skills", "experience": "Experience", "education": "Education",
-    "projects": "Projects", "certifications": "Certifications", "other": "Other details",
+    "projects": "Projects", "certifications": "Certifications", "languages": "Languages", "other": "Other details",
 }
 
 
@@ -42,7 +44,7 @@ def build_profile(text):
 
 def profile_sections(profile):
     """The profile as a list of (title, text) in a fixed, readable order (used by the templates)."""
-    order = ["summary", "skills", "experience", "education", "projects", "certifications", "other"]
+    order = ["summary", "skills", "experience", "education", "projects", "certifications", "languages", "other"]
     return [(TITLES[name], profile[name]) for name in order if profile.get(name)]
 
 
@@ -59,6 +61,8 @@ def fingerprint(text):
 def _heading(line):
     """If the line is a section heading, return (section, text after the heading). Otherwise (None, line)."""
     label, colon, rest = line.partition(":")
+    if re.fullmatch(r"(?:[A-Za-z] ){2,}[A-Za-z]", label.strip()):
+        label = label.replace(" ", "")   # letter-spaced design headings: "S K I L L S" -> "SKILLS"
     words = re.sub(r"[^a-z ]", " ", label.lower()).split()
     if not words or len(words) > 4:
         return None, line          # empty, or too long to be a heading

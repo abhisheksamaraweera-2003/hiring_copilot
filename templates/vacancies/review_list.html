@@ -42,6 +42,12 @@
     </tbody>
 </table>
 {% else %}
-<p class="subtitle">No requests here.</p>
+<p class="empty-state">
+    {% if status == "ALL" %}No hiring requests yet.
+    {% elif status == "PENDING" %}No requests are waiting for review.
+    {% elif status == "APPROVED" %}No approved requests.
+    {% elif status == "REJECTED" %}No rejected requests.
+    {% else %}No requests are waiting for changes.{% endif %}
+</p>
 {% endif %}
 {% endblock %}

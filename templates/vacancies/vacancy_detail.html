@@ -114,10 +114,25 @@
                 Publish vacancy
             </button>
         </form>
-    {% else %}
+    {% elif vacancy.status == "OPEN" %}
         <div class="message message-info">
             Published on {{ vacancy.opened_at|date:"d M Y, H:i" }}. Skills and the rubric are locked because candidates may be applying.
         </div>
+        <form method="post" action="{% url 'vacancies:close_vacancy' vacancy.pk %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger publish-btn"
+                    onclick="return confirm('Close this vacancy? It will disappear from the jobs page and nobody new can apply. You can still screen the applications you already have.');">
+                Close vacancy
+            </button>
+        </form>
+    {% else %}
+        <div class="message message-warning">
+            Closed on {{ vacancy.closed_at|date:"d M Y, H:i" }}. Candidates can no longer see or apply for this job. You can still screen its applications.
+        </div>
+        <form method="post" action="{% url 'vacancies:reopen_vacancy' vacancy.pk %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-light-outline publish-btn">Reopen vacancy</button>
+        </form>
     {% endif %}
 
 </div>

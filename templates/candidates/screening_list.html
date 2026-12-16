@@ -19,7 +19,7 @@
       <tbody>
         {% for vacancy in vacancies %}
           <tr>
-            <td><strong>{{ vacancy.title }}</strong></td>
+            <td><strong>{{ vacancy.title }}</strong>{% if vacancy.status == "CLOSED" %} <span class="badge badge-closed">Closed</span>{% endif %}</td>
             <td>{{ vacancy.opened_at|date:"d M Y" }}</td>
             <td>{{ vacancy.total }}</td>
             <td>{% if vacancy.new %}<span class="status-badge">{{ vacancy.new }} new</span>{% else %}–{% endif %}</td>

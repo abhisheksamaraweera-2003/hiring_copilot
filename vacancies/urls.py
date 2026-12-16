@@ -21,4 +21,6 @@ urlpatterns = [
     path("vacancies/<int:pk>/skills/<int:req_pk>/toggle/", views.toggle_skill_type, name="toggle_skill_type"),
     path("vacancies/<int:pk>/publish/", views.publish_vacancy, name="publish_vacancy"),
     path("vacancies/<int:pk>/rubric/", views.edit_rubric, name="edit_rubric"),
+    path("vacancies/<int:pk>/close/", views.close_vacancy, name="close_vacancy"),
+    path("vacancies/<int:pk>/reopen/", views.reopen_vacancy, name="reopen_vacancy"),
 ]

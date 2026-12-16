@@ -26,7 +26,7 @@ GLUED_LABEL = re.compile(
 )
 
 # --- things that identify a person wherever they appear ---
-EMAIL = re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+")                                   # name@example.com
+EMAIL = re.compile(r"[\w.+-]+@[\w-]+\.(?:[ \t]*\n[ \t]*)?[\w.-]+")  # also "name@gmail." + "com" on the next line                                   # name@example.com
 LINK = re.compile(r"(?:https?://|www\.)\S+|\b(?:linkedin|github)\.com\S*", re.IGNORECASE)
 NIC = re.compile(r"\b\d{9}[VvXx]\b|\b(?:19|20)\d{10}\b")                          # Sri Lankan NIC (it encodes birth year and gender)
 PHONE = re.compile(r"\+?\d[\d \t()-]{7,}\d")                                       # 077 000 0101, +94 77 123 4567
@@ -42,9 +42,12 @@ DOB_INLINE = re.compile(  # "D.O.B - 2001.03.14", "date of birth 14 March 2001" 
     r"(?:\d{1,4}[./ -]+\w{1,9}[./ -]+\d{2,4}|[A-Za-z]{3,9}[ \t]+\d{1,2},?[ \t]+\d{4}|\d{4})",
     re.IGNORECASE)
 GENDER_WORD = re.compile(r"\b(?:male|female|man|woman|boy|girl|boys'?|girls'?)\b", re.IGNORECASE)
-ADDRESS = re.compile(
-    r"^.*\b(?:No\.?[ \t]*\d+|\d+[ \t]*,).*\b(?:road|rd|street|st|lane|mawatha|avenue|ave|place|gardens?)\b.*$",
-    re.IGNORECASE | re.MULTILINE,
+ADDRESS = re.compile(  # "No. 12, Galle Road", "37/ Gnarathna Mawatha/", "45, Temple Lane"
+    # a number, then 1-3 Capitalised street-name words, then a road word.
+    # The capitals matter: "Worked 3, years on Road safety" is not an address.
+    r"^.*(?:\b[Nn]o\.?[ \t]*\d+|\b\d+)[ \t]*[,/]?[ \t]*(?:[A-Z][\w'-]*[ \t]+){1,3}"
+    r"(?i:road|rd|street|st|lane|mawatha|mw|avenue|ave|place|gardens?|drive|terrace)\b.*$",
+    re.MULTILINE,
 )
 PHOTO = re.compile(r"\[?\bphoto(?:graph)?\b\]?", re.IGNORECASE)
 
@@ -58,7 +61,7 @@ UNIVERSITY = re.compile(
     rf"(?:[ \t]+of(?:[ \t]+[A-Z][\w&'.-]*)+)?",                                    # [ \t] = never jump to the next line
 )
 UNIVERSITY_CAPS = re.compile(                                                      # "UNIVERSITY OF MORATUWA"
-    r"\b(?:[A-Z]+[ \t]+){0,3}(?:UNIVERSITY|INSTITUTE|COLLEGE|CAMPUS|ACADEMY)(?:[ \t]+OF(?:[ \t]+[A-Z]+)+)?\b"
+    r"\b(?:[A-Z][A-Z'’.]*[ \t]+){0,3}(?:UNIVERSITY|INSTITUTE|COLLEGE|CAMPUS|ACADEMY)(?:[ \t]+OF(?:[ \t]+[A-Z]+)+)?\b"
 )
 # Short names that are just as revealing as the full name. Add any your candidates use.
 KNOWN_INSTITUTIONS = re.compile(
@@ -75,6 +78,11 @@ HEADING = re.compile(
     r"|projects|certifications|languages|contact|personal details|about me|objective)\b",
     re.IGNORECASE,
 )
+# After the known name parts are replaced: "[name] Gunasekara" or "KASUN [name]" on a line of its own
+NAME_LEFTOVER = re.compile(
+    r"^[ \t]*(?:\[name\](?:[ \t]+[A-Z][\w'-]+){1,2}|(?:[A-Z][\w'-]+[ \t]+){1,2}\[name\])[ \t]*$",
+    re.MULTILINE,
+)
 # Lines near the top that look like names but aren't (headings and job titles)
 NOT_A_NAME = re.compile(
     r"\b(?:curriculum|vitae|resume|profile|summary|contact|skills|education|experience|engineer|developer"
@@ -88,13 +96,14 @@ def anonymise(text, candidate):
     """Return a copy of the CV text with personal details replaced by [tags]."""
     text = GLUED_LABEL.sub("\n", text)         # put back line breaks the PDF reader lost
     name_parts = _name_parts(text, candidate)  # collect the name BEFORE the "Name:" line is removed
+    name_parts |= _name_from_email(text)       # e.g. "Abhishek Samaraweera" + abhisheksamaraweera9@...
 
     text = PERSONAL.sub("[personal detail removed]", text)
     text = EMAIL.sub("[email]", text)
     text = LINK.sub("[link]", text)
     text = NIC.sub("[id number]", text)
     text = PHONE.sub(_phone_or_keep, text)
-    text = ADDRESS.sub("[address]", text)
+    text = _remove_addresses(text)
     text = DOB_INLINE.sub("[personal detail removed]", text)
     text = AGE.sub("[age]", text)
     text = TITLE.sub("", text)
@@ -105,22 +114,28 @@ def anonymise(text, candidate):
     text = UNIVERSITY_CAPS.sub("[university]", text)
     text = KNOWN_INSTITUTIONS.sub("[university]", text)
 
-    # every part of the name, wherever it appears (also catches "kasun-perera" in links)
-    for part in sorted(name_parts, key=len, reverse=True):
-        text = re.sub(rf"\b{re.escape(part)}\b", "[name]", text, flags=re.IGNORECASE)
-
-    text = re.sub(r"(?:\b[A-Z]\.[ \t]*)+\[name\]", "[name]", text)  # "K. T. [name]" -> "[name]"
-
-    # a name on its own line near the top, in case it differs from the account name
+    # a name on its own line near the top. Checked BEFORE the account names are replaced,
+    # otherwise "Ruwan Gunasekara" becomes "[name] Gunasekara" and no longer looks like a name line
     lines = text.splitlines()
     for i, line in enumerate(lines[:8]):  # 8, not 4: two-column PDFs often put the sidebar first
         line = line.strip()
+        if re.fullmatch(r"(?:[A-Za-z] ){2,}[A-Za-z]", line):
+            line = line.replace(" ", "")   # letter-spaced design headings: "S K I L L S" -> "SKILLS"
         if HEADING.match(line):
             break                      # reached a section such as "Skills": the name isn't below this
         if NAME_LINE.match(line) and not NOT_A_NAME.search(line):
             lines[i] = "[name]"
             break                      # a CV has one name line; stop after the first
     text = "\n".join(lines)
+
+    # every part of the name, wherever it appears (also catches "kasun-perera" in links)
+    for part in sorted(name_parts, key=len, reverse=True):
+        text = re.sub(rf"\b{re.escape(part)}\b", "[name]", text, flags=re.IGNORECASE)
+
+    text = re.sub(r"(?:\b[A-Z]\.[ \t]*)+\[name\]", "[name]", text)  # "K. T. [name]" -> "[name]"
+    # a line that is only "[name]" plus one or two capitalised words is the rest of the name:
+    # "[name] Gunasekara" or "KASUN [name]" -> "[name]"
+    text = NAME_LEFTOVER.sub("[name]", text)
 
     return re.sub(r"\n\s*\n+", "\n", text)  # PDFs often have empty lines between items; tidy them up
 
@@ -148,6 +163,41 @@ def _name_parts(text, candidate):
     if match:
         parts.update(match.group(1).split())  # "Kasun Thilina Perera" -> also catches "Thilina"
     return {p.strip(".,") for p in parts if p and len(p.strip(".,")) > 2}
+
+
+def _remove_addresses(text):
+    """Replace address lines. If the line ends with "/" or "," the town is on the next line, so remove that too."""
+    lines = text.splitlines()
+    for i, line in enumerate(lines):
+        if ADDRESS.match(line):
+            lines[i] = "[address]"
+            nxt = lines[i + 1].strip() if i + 1 < len(lines) else ""
+            if line.rstrip().endswith(("/", ",")) and nxt and len(nxt.split()) <= 3 and not any(ch.isdigit() for ch in nxt):
+                lines[i + 1] = "[address]"
+    return "\n".join(lines)
+
+
+def _name_from_email(text):
+    """A line near the top whose words are inside the email address is the person's name.
+
+    Works even when the name isn't the first line (two-column templates often start with a heading):
+    "ABHISHEK SAMARAWEERA" + abhisheksamaraweera9@gmail.com -> {"ABHISHEK", "SAMARAWEERA"}
+    """
+    local_parts = [m.group().split("@")[0].lower() for m in EMAIL.finditer(text)]
+    local_parts = [re.sub(r"[^a-z]", "", p) for p in local_parts]
+    parts = set()
+    for line in text.splitlines()[:30]:
+        line = line.strip()
+        if NOT_A_NAME.search(line):
+            continue
+        if re.fullmatch(r"[A-Z][A-Za-z'-]{3,}", line):    # one name word on its own line (design templates)
+            if any(line.lower() in lp for lp in local_parts):
+                parts.add(line)
+        elif NAME_LINE.match(line):                       # "Abhishek Samaraweera" on one line
+            words = [w.strip(".,").lower() for w in line.split() if len(w.strip(".,")) > 2]
+            if len(words) >= 2 and any(all(w in lp for w in words) for lp in local_parts):
+                parts.update(w.strip(".,") for w in line.split() if len(w.strip(".,")) > 2)
+    return parts
 
 
 def _same_case(original, new):

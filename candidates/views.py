@@ -6,7 +6,7 @@ from .matcher import match_cv
 from vacancies.jd_reader import JDReadError, extract_text
 
 from .anonymiser import anonymise, find_leaks
-from .cv_scanner import scan_cv
+from .cv_scanner import remove_hidden, scan_cv
 
 from django.contrib import messages
 from django.shortcuts import redirect
@@ -113,13 +113,13 @@ def vacancy_applications(request, pk):
 def screening_list(request):
     # Open vacancies, each with its number of applications and how many are still new
     vacancies = (
-        Vacancy.objects.filter(status=Vacancy.Status.OPEN)
+        Vacancy.objects.filter(status__in=[Vacancy.Status.OPEN, Vacancy.Status.CLOSED])
         .annotate(
             total=Count("applications"),
             new=Count("applications",
                       filter=Q(applications__stage=Application.Stage.SUBMITTED)),
         )
-        .order_by("-opened_at")
+        .order_by("-status", "-opened_at")   # "OPEN" sorts after "CLOSED", so -status puts open ones first
     )
     return render(request, "candidates/screening_list.html", {"vacancies": vacancies})
 
@@ -136,8 +136,7 @@ def prepare_cvs(request, pk):
             with app.cv_file.open("rb") as cv:
                 text = extract_text(cv)
                 warnings, hidden = scan_cv(cv, text)          # look for tricks while the file is open
-            for piece in hidden:
-                text = text.replace(piece, "[hidden text removed]")   # the AI never sees it
+            text = remove_hidden(text, hidden)   # the AI never sees it (whole lines only, never inside words)
             app.anonymised_cv = anonymise(text, app.candidate)
             warnings += find_leaks(app.anonymised_cv, app.candidate)   # anything personal still left?
             app.profile = build_profile(app.anonymised_cv)       # split into sections (US20)

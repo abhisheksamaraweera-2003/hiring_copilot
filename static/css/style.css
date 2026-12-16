@@ -121,6 +121,10 @@ a.card:hover { border-color: var(--primary); color: var(--primary); }
 .badge-partial { background: #fef3c7; color: #92400e; }   /* yellow */
 .badge-low     { background: #fee2e2; color: #991b1b; }   /* red    */
 
+/* message shown when a list has nothing in it */
+.empty-state { margin-top: 16px; padding: 28px 16px; text-align: center; color: var(--muted);
+               background: var(--card); border: 1px dashed var(--border); border-radius: 10px; }
+
 /* ---------- 7. Detail pages and skills ---------- */
 .details { display: grid; grid-template-columns: 140px 1fr; gap: 8px 16px; margin: 20px 0; }  /* label | value */
 .details dt { font-weight: 600; color: var(--muted); }

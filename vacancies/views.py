@@ -55,7 +55,7 @@ def edit_request(request, pk):
             hiring_request.save()
             notify_role(
                 "HR",
-                f"Hiring request resubmitted: {hiring_request.job_tittle} from {request.user.username}.",
+                f"Hiring request resubmitted: {hiring_request.job_title} from {request.user.username}.",
             )
             messages.success(request, "Your request was resubmitted to HR.")
             return redirect("vacancies:my_requests")
@@ -374,3 +374,28 @@ def edit_rubric(request, pk):
         form = RubricForm(instance=rubric)
 
     return render(request, "vacancies/rubric_form.html", {"vacancy": vacancy, "form": form})
+
+@role_required("HR")
+def close_vacancy(request, pk):
+    """HR stops new applications. Applications already received can still be screened."""
+    vacancy = get_object_or_404(Vacancy, pk=pk)
+    if request.method == "POST" and vacancy.status == Vacancy.Status.OPEN:
+        vacancy.status = Vacancy.Status.CLOSED
+        vacancy.closed_at = timezone.now()
+        vacancy.save()
+        notify(vacancy.hiring_request.requested_by, f"The vacancy '{vacancy.title}' has been closed to new applications.")
+        messages.success(request, "Vacancy closed. It no longer appears on the jobs page, but you can still screen its applications.")
+    return redirect("vacancies:vacancy_detail", pk=pk)
+
+
+@role_required("HR")
+def reopen_vacancy(request, pk):
+    """HR opens a closed vacancy again, e.g. if not enough people applied."""
+    vacancy = get_object_or_404(Vacancy, pk=pk)
+    if request.method == "POST" and vacancy.status == Vacancy.Status.CLOSED:
+        vacancy.status = Vacancy.Status.OPEN
+        vacancy.closed_at = None
+        vacancy.save()
+        notify(vacancy.hiring_request.requested_by, f"The vacancy '{vacancy.title}' has been reopened for applications.")
+        messages.success(request, "Vacancy reopened. Candidates can see it and apply again.")
+    return redirect("vacancies:vacancy_detail", pk=pk)

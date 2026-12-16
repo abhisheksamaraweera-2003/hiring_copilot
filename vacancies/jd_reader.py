@@ -38,8 +38,75 @@ def extract_text(jd_file):
 def _read_pdf(jd_file):
     """Read every page of a PDF and join the text together."""
     reader = PdfReader(jd_file)
-    pages = [page.extract_text() or "" for page in reader.pages]  # "" if a page has no text
+    pages = []
+    for page in reader.pages:
+        # two-column CVs (e.g. a dark sidebar) are read column by column, so sections stay in order
+        pages.append(_two_column_text(page) or page.extract_text() or "")  # "" if a page has no text
     return "\n".join(pages)  # one page after another, separated by new lines
+
+
+def _two_column_text(page):
+    """If the page has two columns, return its text read left column first, then right. Otherwise None.
+
+    pypdf tells us where each piece of text is. If there is a clear vertical gap that no text
+    crosses, with plenty of text on both sides, the page has two columns.
+    """
+    pieces = []
+
+    def on_text(text, cm, tm, font_dict, font_size):
+        if not text.strip() or text.count("\n") > 3:
+            return  # empty, or pypdf's summary of the whole page (not a real piece of text)
+        m = _multiply(tm, cm)
+        width = len(text.strip()) * abs(font_size * m[0]) * 0.5   # rough width of the text
+        pieces.append({"text": text.strip(), "x": m[4], "x2": m[4] + width, "y": m[5], "d": m[3],
+                       "size": abs(font_size * (m[3] or 1)) or font_size})
+
+    page.extract_text(visitor_text=on_text)
+    if len(pieces) < 10:
+        return None
+
+    # some PDFs measure y downwards: decide once per page from most of the text
+    down = -1 if sum(1 for p in pieces if p["d"] < 0) > len(pieces) / 2 else 1
+    for p in pieces:
+        p["top"] = -p["y"] * down
+
+    # look for a gap: try a split just before each piece of text, in the middle 60% of the page
+    lo, hi = min(p["x"] for p in pieces), max(p["x2"] for p in pieces)
+    best = None
+    for p0 in pieces:
+        split = p0["x"] - 0.5
+        if not lo + (hi - lo) * 0.2 <= split <= lo + (hi - lo) * 0.8:
+            continue
+        if any(p["x"] < split < p["x2"] for p in pieces):
+            continue  # some text crosses this line, so it isn't a gap between columns
+        left = sum(1 for p in pieces if p["x2"] <= split)
+        right = len(pieces) - left
+        if min(left, right) >= 0.25 * len(pieces) and (not best or min(left, right) > best[0]):
+            best = (min(left, right), split)
+    if not best:
+        return None
+
+    lines = []
+    split = best[1]
+    for column in ([p for p in pieces if p["x2"] <= split], [p for p in pieces if p["x2"] > split]):
+        column.sort(key=lambda p: (round(p["top"] / 3), p["x"]))   # top to bottom, then left to right
+        current, last_top = [], None
+        for p in column:
+            if last_top is not None and abs(p["top"] - last_top) > max(p["size"], 1) * 0.5:
+                lines.append(" ".join(current))
+                current = []
+            current.append(p["text"])
+            last_top = p["top"]
+        if current:
+            lines.append(" ".join(current))
+    return "\n".join(lines)
+
+
+def _multiply(m, n):
+    """Combine two PDF position matrices [a b c d e f]."""
+    a, b, c, d, e, f = m
+    A, B, C, D, E, F = n
+    return [a * A + b * C, a * B + b * D, c * A + d * C, c * B + d * D, e * A + f * C + E, e * B + f * D + F]
 
 
 def _read_docx(jd_file):
