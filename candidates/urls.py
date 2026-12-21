@@ -17,4 +17,5 @@ urlpatterns = [
     path("vacancies/<int:pk>/run-matching/", views.run_matching, name="run_matching"),
     path("applications/<int:pk>/original-cv/", views.original_cv, name="original_cv"),
     path("decisions/", views.decision_log, name="decision_log"),
+    path("jobs/<int:pk>/description/", views.job_description, name="job_description"),
 ]

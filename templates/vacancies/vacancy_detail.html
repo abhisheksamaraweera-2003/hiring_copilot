@@ -24,7 +24,7 @@
         <dd>{{ vacancy.created_by.username }}</dd>
 
         <dt>Job description</dt>
-        <dd><a href="{{ vacancy.jd_file.url }}" target="_blank">Open file</a></dd>
+        <dd><a href="{% url 'candidates:job_description' vacancy.pk %}" target="_blank">Open file</a></dd>
     </dl>
 
     {# Extracted JD text, hidden until HR clicks to open it #}

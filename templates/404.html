@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Page not found – Hiring Copilot{% endblock %}
+{% block content %}
+<div class="form-card">
+  <h1>Page not found</h1>
+  <p class="subtitle">The page you were looking for doesn't exist, or is no longer available.</p>
+  <a class="btn btn-primary btn-inline" href="{% url 'home' %}">Go to the home page</a>
+</div>
+{% endblock %}

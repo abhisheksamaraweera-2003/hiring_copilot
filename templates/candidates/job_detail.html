@@ -17,7 +17,7 @@
         <dd>{{ job.opened_at|date:"d M Y" }}</dd>
 
         <dt>Full description</dt>
-        <dd><a href="{{ job.jd_file.url }}" target="_blank">Read the job description</a></dd>
+        <dd><a href="{% url 'candidates:job_description' job.pk %}" target="_blank">Read the job description</a></dd>
     </dl>
 
     <h2>What you must have</h2>

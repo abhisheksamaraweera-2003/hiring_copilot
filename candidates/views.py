@@ -304,3 +304,16 @@ def decision_log(request):
         decisions = decisions.filter(agrees_with_ai=False)
     return render(request, "candidates/decision_log.html",
                   {"decisions": decisions, "only_overrides": only_overrides})
+
+def job_description(request, pk):
+    """The JD file of a vacancy. Anyone can read it while the job is open; HR can always read it.
+
+    Files are sent through this view instead of a public media folder, so uploaded CVs
+    (which are in the same folder) are never reachable by a direct link.
+    """
+    vacancy = get_object_or_404(Vacancy, pk=pk)
+    is_hr = request.user.is_authenticated and request.user.role == "HR"
+    if not vacancy.jd_file or not (vacancy.status == Vacancy.Status.OPEN or is_hr):
+        raise Http404("Job description not available.")
+    extension = os.path.splitext(vacancy.jd_file.name)[1]
+    return FileResponse(vacancy.jd_file.open("rb"), filename=f"Job_description_{vacancy.pk}{extension}")

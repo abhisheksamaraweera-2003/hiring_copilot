@@ -9,7 +9,7 @@ https://docs.djangoproject.com/en/6.1/topics/settings/
 For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.1/ref/settings/
 """
-import os 
+import os
 from pathlib import Path
 
 from dotenv import load_dotenv  # reads the .env file
@@ -23,10 +23,21 @@ load_dotenv(BASE_DIR / ".env")  # load secret settings from the .env file
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-$86wl%)%zh9##&v2vo+$@6m0)jc9dm3(czw5$uln6(&2qz0^qw'
+# On the laptop the development key below is used. Online, DJANGO_SECRET_KEY in .env replaces it.
+SECRET_KEY = os.getenv("DJANGO_SECRET_KEY", 'django-insecure-$86wl%)%zh9##&v2vo+$@6m0)jc9dm3(czw5$uln6(&2qz0^qw')
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+# Laptop: True (detailed error pages). Online: set DJANGO_DEBUG=False in .env.
+DEBUG = os.getenv("DJANGO_DEBUG", "True") == "True"
+
+# Which web addresses may serve this site, e.g. "yourname.pythonanywhere.com" (comma-separated)
+ALLOWED_HOSTS = [h.strip() for h in os.getenv("DJANGO_ALLOWED_HOSTS", "127.0.0.1,localhost").split(",") if h.strip()]
+CSRF_TRUSTED_ORIGINS = [f"https://{h}" for h in ALLOWED_HOSTS if h not in ("127.0.0.1", "localhost")]
+
+if not DEBUG:
+    # Online the site runs on https, so cookies are only sent over https
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
 
 # Application definition
 
@@ -121,6 +132,7 @@ USE_TZ = True
 
 STATIC_URL = 'static/'
 STATICFILES_DIRS = [BASE_DIR / "static"]
+STATIC_ROOT = BASE_DIR / "staticfiles"   # "collectstatic" copies the CSS here for the web server
 
 
 # Email
@@ -140,10 +152,6 @@ LOGOUT_REDIRECT_URL = "login"
 
 MEDIA_URL = "media/"
 MEDIA_ROOT = BASE_DIR / "media"
-
-import os  # lets Python read environment variables
-
-from dotenv import load_dotenv  # reads the .env file
 
 # AI settings (values come from the .env file)
 AI_PROVIDER = os.getenv("AI_PROVIDER", "groq")  # "groq" or "anthropic"
