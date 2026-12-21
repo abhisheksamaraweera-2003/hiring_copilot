@@ -9,7 +9,7 @@ DEMO_USERS = [
     ("demo_interviewer", User.Role.INTERVIEWER),
     ("demo_hiring_manager", User.Role.HIRING_MANAGER),
     ("demo_dept_manager", User.Role.DEPT_MANAGER),
-    ("demo_cndidate", User.Role.CANDIDATE),
+    ("demo_candidate", User.Role.CANDIDATE),
     ("demo_client", User.Role.CLIENT),
     ("demo_management", User.Role.MANAGEMENT),
 ]
